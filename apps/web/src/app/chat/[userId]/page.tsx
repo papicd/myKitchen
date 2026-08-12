@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../../../components/Avatar";
 import { PageSpinner } from "../../../components/PageSpinner";
@@ -18,11 +19,8 @@ function formatMessageTime(dateStr: string) {
   });
 }
 
-export default function ConversationPage({
-  params,
-}: {
-  params: { userId: string };
-}) {
+export default function ConversationPage() {
+  const params = useParams<{ userId: string | string[] }>();
   const { token, isLoggedIn, user, showApiError } = useAuth();
   const { t } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -34,14 +32,16 @@ export default function ConversationPage({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const latestMessageIdRef = useRef<string | null>(null);
 
-  const otherUserId = params.userId;
+  const otherUserId = Array.isArray(params.userId)
+    ? (params.userId[0] ?? "")
+    : (params.userId ?? "");
 
   function scrollToBottom(behavior: ScrollBehavior = "smooth") {
     bottomRef.current?.scrollIntoView({ behavior });
   }
 
   useEffect(() => {
-    if (!token || !isLoggedIn) {
+    if (!token || !isLoggedIn || !otherUserId) {
       setLoading(false);
       return;
     }
@@ -64,7 +64,7 @@ export default function ConversationPage({
 
   // Poll for new messages every 4 seconds
   useEffect(() => {
-    if (!token || !isLoggedIn) return;
+    if (!token || !isLoggedIn || !otherUserId) return;
 
     const interval = setInterval(() => {
       getChatConversation(otherUserId, token)
@@ -91,7 +91,7 @@ export default function ConversationPage({
   }, [loading]);
 
   async function handleSend() {
-    if (!token || !text.trim() || sending) return;
+    if (!token || !otherUserId || !text.trim() || sending) return;
 
     const optimisticMsg: ChatMessage = {
       id: `optimistic-${Date.now()}`,
