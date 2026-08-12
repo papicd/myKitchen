@@ -158,3 +158,37 @@ export type RecipeBrowseResponse = {
   totalPages: number;
   hasMore: boolean;
 };
+
+export type ChatMessage = {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  text: string;
+  isRead: boolean;
+  createdAt: string;
+};
+
+export type ChatUser = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  avatarUrl?: string | null;
+};
+
+export type ChatConversation = {
+  user: ChatUser;
+  lastMessage: ChatMessage;
+  unreadCount: number;
+};
+
+export type ChatConversationsResponse = {
+  conversations: ChatConversation[];
+  totalUnread: number;
+};
+
+export type ChatConversationResponse = {
+  messages: ChatMessage[];
+  otherUser: ChatUser;
+};
+

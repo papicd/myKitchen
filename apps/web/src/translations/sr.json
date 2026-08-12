@@ -394,5 +394,19 @@
   "followToggleFailed": "Akcija praćenja nije uspela",
   "requiredBadge": "Obavezno",
   "optionalBadge": "Opciono",
-  "reset": "Resetuj"
+  "reset": "Resetuj",
+  "chatTitle": "Poruke",
+  "chat": "Poruke",
+  "chatDescription": "Direktne poruke sa ostalim korisnicima.",
+  "chatNotAvailable": "Chat je dostupan nakon prijave",
+  "noConversations": "Još nema razgovora.",
+  "loadingConversations": "Učitavanje razgovora...",
+  "cannotLoadConversations": "Nije moguće učitati razgovore",
+  "loadingMessages": "Učitavanje poruka...",
+  "cannotLoadMessages": "Nije moguće učitati poruke",
+  "noMessages": "Još nema poruka. Počnite razgovor!",
+  "sendMessage": "Pošalji",
+  "messagePlaceholder": "Napišite poruku… (Enter za slanje, Shift+Enter za novi red)",
+  "messageSendFailed": "Poruka nije mogla biti poslata",
+  "you": "Ti"
 }

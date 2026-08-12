@@ -393,5 +393,19 @@
   "unfollowedAuthorSuccess": "Author unfollowed successfully.",
   "followToggleFailed": "Follow action failed",
   "requiredBadge": "Required",
-  "optionalBadge": "Optional"
+  "optionalBadge": "Optional",
+  "chatTitle": "Messages",
+  "chat": "Messages",
+  "chatDescription": "Direct messages with other users.",
+  "chatNotAvailable": "Chat is available after login",
+  "noConversations": "No conversations yet.",
+  "loadingConversations": "Loading conversations...",
+  "cannotLoadConversations": "Cannot load conversations",
+  "loadingMessages": "Loading messages...",
+  "cannotLoadMessages": "Cannot load messages",
+  "noMessages": "No messages yet. Start the conversation!",
+  "sendMessage": "Send",
+  "messagePlaceholder": "Write a message… (Enter to send, Shift+Enter for new line)",
+  "messageSendFailed": "Message could not be sent",
+  "you": "You"
 }

@@ -131,6 +131,9 @@ export default function UserProfilePage() {
                     ? t("unfollowAuthor")
                     : t("followAuthor")}
               </button>
+              <Link className={styles.button} href={`/chat/${profile.id}`}>
+                💬 {t("sendMessage")}
+              </Link>
             </div>
           ) : null}
         </header>

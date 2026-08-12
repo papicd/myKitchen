@@ -2,6 +2,9 @@ import {
   ActivityFeedItem,
   AdminUser,
   AuthResponse,
+  ChatConversationResponse,
+  ChatConversationsResponse,
+  ChatMessage,
   NotificationsResponse,
   PaginatedAdminUsers,
   RecipeCollection,
@@ -415,3 +418,21 @@ export function createRecipeType(
     return created;
   });
 }
+
+// ─── Chat ────────────────────────────────────────────────────────────────────
+
+export function sendChatMessage(recipientId: string, text: string, token: string) {
+  return request<ChatMessage>('/chat/messages', { token, body: { recipientId, text } });
+}
+
+export function getChatConversations(token: string) {
+  return request<ChatConversationsResponse>('/chat/conversations', { token });
+}
+
+export function getChatConversation(userId: string, token: string, page = 1) {
+  return request<ChatConversationResponse>(
+    `/chat/conversations/${userId}?page=${page}`,
+    { token },
+  );
+}
+

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar } from "./Avatar";
-import { getNotifications } from "../lib/api";
+import { getNotifications, getChatConversations } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useTranslation } from "../lib/useTranslation";
 import styles from "./Header.module.scss";
@@ -13,6 +13,7 @@ export function Header() {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
   const usernameSeed = String(user?.username ?? "").replace(/[^a-z0-9]/gi, "");
   const profileInitials = user
     ? usernameSeed.slice(0, 2).toUpperCase() || "MK"
@@ -23,6 +24,7 @@ export function Header() {
   useEffect(() => {
     if (!token || !isLoggedIn) {
       setUnreadCount(0);
+      setUnreadChatCount(0);
       return;
     }
 
@@ -32,9 +34,20 @@ export function Header() {
         .catch(() => setUnreadCount(0));
     };
 
+    const refreshChatCount = () => {
+      getChatConversations(token)
+        .then((response) => setUnreadChatCount(response.totalUnread))
+        .catch(() => setUnreadChatCount(0));
+    };
+
     refreshUnreadCount();
+    refreshChatCount();
     window.addEventListener("notifications:changed", refreshUnreadCount);
-    return () => window.removeEventListener("notifications:changed", refreshUnreadCount);
+    window.addEventListener("chat:changed", refreshChatCount);
+    return () => {
+      window.removeEventListener("notifications:changed", refreshUnreadCount);
+      window.removeEventListener("chat:changed", refreshChatCount);
+    };
   }, [isLoggedIn, token]);
 
   return (
@@ -82,6 +95,12 @@ export function Header() {
                   <span aria-hidden="true">🔔</span>
                   {unreadCount > 0 ? (
                     <span className={styles.notificationBadge}>{unreadCount > 9 ? "9+" : unreadCount}</span>
+                  ) : null}
+                </Link>
+                <Link className={styles.notificationWrap} href="/chat" title={t("chatTitle")} onClick={close}>
+                  <span aria-hidden="true">💬</span>
+                  {unreadChatCount > 0 ? (
+                    <span className={styles.notificationBadge}>{unreadChatCount > 9 ? "9+" : unreadChatCount}</span>
                   ) : null}
                 </Link>
                 <Link className={styles.profileWrap} href="/profile" title={t("profile")} onClick={close}>
