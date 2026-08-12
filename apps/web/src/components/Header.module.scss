@@ -16,7 +16,6 @@
   padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   border: 1px solid var(--border-soft);
   border-radius: 18px;
@@ -25,84 +24,62 @@
 }
 
 .topRow {
-  display: contents;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--foreground);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.brandMark {
-  width: 42px;
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
-  color: var(--white);
-  font-size: 20px;
-  box-shadow: 0 12px 24px var(--primary-alpha-24);
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  strong {
-    font-size: 18px;
-    line-height: 1;
-  }
-
-  small {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-}
-
-.menuToggle {
   display: none;
 }
 
 .navWrapper {
-  display: contents;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 14px;
 }
 
 .nav,
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.profileWrap {
+.nav {
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+
+.actions {
+  flex: 0 0 auto;
+}
+
+.accountMenuWrap {
   position: relative;
 }
 
-.notificationWrap {
+.notificationWrap,
+.accountTrigger {
   position: relative;
   min-width: 42px;
   width: 42px;
   height: 42px;
-  padding: 0 !important;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border);
-  border-radius: 12px !important;
+  border-radius: 12px;
   background: var(--panel);
+  color: var(--foreground);
   font-size: 18px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .nav a,
-.actions a,
-.logout {
+.actions > a,
+.actions > button {
   min-height: 38px;
   display: inline-flex;
   align-items: center;
@@ -116,14 +93,19 @@
 }
 
 .nav a:hover,
-.actions a:hover,
-.logout:hover {
+.actions > a:hover,
+.actions > button:hover,
+.notificationWrap:hover,
+.accountTrigger:hover {
   transform: translateY(-1px);
   box-shadow: 0 10px 20px var(--ink-alpha-08);
 }
 
 .nav a:hover,
-.actions a:hover {
+.actions > a:hover,
+.actions > button:hover,
+.notificationWrap:hover,
+.accountTrigger:hover {
   background: var(--surface-subtle);
 }
 
@@ -133,11 +115,63 @@
   box-shadow: 0 10px 20px var(--primary-alpha-20);
 }
 
-.logout {
+.accountTrigger {
+  width: auto;
+  gap: 6px;
+  padding: 0 8px 0 0;
+}
+
+.accountChevron {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.accountMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 190px;
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow-elev-xl);
+}
+
+.accountMenuOpen {
+  display: flex;
+}
+
+.accountMenuItem {
+  min-height: 40px;
+  width: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   border: 0;
-  background: var(--danger);
-  color: var(--white);
-  padding: 0 14px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.accountMenuItem:hover {
+  background: var(--surface-subtle);
+}
+
+.accountMenuLogout {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--danger);
 }
 
 .profile {
@@ -179,10 +213,24 @@
   font-weight: 900;
 }
 
+@media (max-width: 1120px) {
+  .inner {
+    padding: 0 18px;
+    gap: 14px;
+  }
+
+  .nav a,
+  .actions > a {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 760px) {
   .inner {
     min-height: 0;
     padding: 10px 16px;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
@@ -230,10 +278,20 @@
 
   .nav,
   .actions {
+    width: 100%;
     flex-wrap: wrap;
   }
 
-  .brandText small {
-    font-size: 10px;
+  .nav a,
+  .actions > a,
+  .actions > button {
+    min-height: 42px;
+  }
+
+  .accountMenu {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
   }
 }

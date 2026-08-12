@@ -1,25 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
-import { getNotifications, getChatConversations } from "../lib/api";
-import { useAuth } from "../lib/auth";
-import { useTranslation } from "../lib/useTranslation";
+import { getChatConversations, getNotifications } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { useTranslation } from "@/lib/useTranslation";
 import styles from "./Header.module.scss";
 
 export function Header() {
   const { user, token, isLoggedIn, logout } = useAuth();
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
   const usernameSeed = String(user?.username ?? "").replace(/[^a-z0-9]/gi, "");
   const profileInitials = user
     ? usernameSeed.slice(0, 2).toUpperCase() || "MK"
     : "MK";
 
-  const close = () => setMenuOpen(false);
+  const close = () => {
+    setMenuOpen(false);
+    setAccountMenuOpen(false);
+  };
 
   useEffect(() => {
     if (!token || !isLoggedIn) {
@@ -50,25 +55,44 @@ export function Header() {
     };
   }, [isLoggedIn, token]);
 
+  useEffect(() => {
+    if (!accountMenuOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountMenuOpen]);
+
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
         <div className={styles.topRow}>
-          <Link className={styles.brand} href="/" onClick={close}>
-            <span className={styles.brandMark} aria-hidden="true">
-              🍲
-            </span>
-            <span className={styles.brandText}>
-              <strong>{t("appName")}</strong>
-              <small>{t("homeTitle")}</small>
-            </span>
-          </Link>
           <button
             className={styles.menuToggle}
             type="button"
             aria-label={t("toggleMenu")}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => {
+              setAccountMenuOpen(false);
+              setMenuOpen((v) => !v);
+            }}
           >
             <span />
             <span />
@@ -84,7 +108,6 @@ export function Header() {
             {isLoggedIn ? <Link href="/collections" onClick={close}>{t("collections")}</Link> : null}
             {isLoggedIn ? <Link href="/find" onClick={close}>{t("findByIngredients")}</Link> : null}
             {isLoggedIn ? <Link href="/add-recipe" onClick={close}>{t("addRecipe")}</Link> : null}
-            {user?.isAdmin ? <Link href="/admin/users" onClick={close}>{t("adminPanel")}</Link> : null}
             <Link href="/contact" onClick={close}>{t("contact")}</Link>
           </nav>
 
@@ -103,22 +126,51 @@ export function Header() {
                     <span className={styles.notificationBadge}>{unreadChatCount > 9 ? "9+" : unreadChatCount}</span>
                   ) : null}
                 </Link>
-                <Link className={styles.profileWrap} href="/profile" title={t("profile")} onClick={close}>
-                  <Avatar
-                    name={user?.username ?? "User"}
-                    avatarUrl={user?.avatarUrl}
-                    className={styles.profile}
-                    imageClassName={styles.profileImage}
-                    fallbackText={profileInitials}
-                  />
-                </Link>
-                <button
-                  className={styles.logout}
-                  type="button"
-                  onClick={() => { logout(); close(); }}
-                >
-                  {t("logout")}
-                </button>
+                <div className={styles.accountMenuWrap} ref={accountMenuRef}>
+                  <button
+                    className={styles.accountTrigger}
+                    type="button"
+                    title={t("profile")}
+                    aria-label={t("profile")}
+                    aria-haspopup="menu"
+                    aria-expanded={accountMenuOpen}
+                    onClick={() => setAccountMenuOpen((v) => !v)}
+                  >
+                    <Avatar
+                      name={user?.username ?? "User"}
+                      avatarUrl={user?.avatarUrl}
+                      className={styles.profile}
+                      imageClassName={styles.profileImage}
+                      fallbackText={profileInitials}
+                    />
+                    <span className={styles.accountChevron} aria-hidden="true">▾</span>
+                  </button>
+
+                  <div
+                    className={`${styles.accountMenu} ${accountMenuOpen ? styles.accountMenuOpen : ""}`}
+                    role="menu"
+                  >
+                    {user?.isAdmin ? (
+                      <Link className={styles.accountMenuItem} href="/admin/users" role="menuitem" onClick={close}>
+                        {t("adminPanel")}
+                      </Link>
+                    ) : null}
+                    <Link className={styles.accountMenuItem} href="/profile" role="menuitem" onClick={close}>
+                      {t("profile")}
+                    </Link>
+                    <button
+                      className={`${styles.accountMenuItem} ${styles.accountMenuLogout}`}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        logout();
+                        close();
+                      }}
+                    >
+                      {t("logout")}
+                    </button>
+                  </div>
+                </div>
               </>
             ) : (
               <>
