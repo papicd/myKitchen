@@ -8,12 +8,16 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Query,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { AdminGuard } from '../auth/admin.guard';
+import { UsersService } from '../users/users.service';
 import {
   BrowseRecipesInput,
   CreateRecipeTypeInput,
@@ -27,6 +31,7 @@ export class RecipesController {
   constructor(
     private readonly recipesService: RecipesService,
     private readonly jwtService: JwtService,
+    private readonly usersService: UsersService,
   ) {}
 
   @Get()
@@ -90,17 +95,77 @@ export class RecipesController {
   }
 
   @Post('types')
+  @UseGuards(AdminGuard)
   createType(
     @Body() input: CreateRecipeTypeInput,
     @Headers('authorization') authorization?: string,
   ) {
-    const { isAdmin } = this.getUser(authorization);
+    const { isAdmin, userId, username } = this.getAdminPayload(authorization);
 
     if (!isAdmin) {
       throw new ForbiddenException('Samo admin moze da doda novi tip recepta');
     }
 
-    return this.recipesService.createType(input);
+    return this.recipesService.createType(input).then(async (created) => {
+      await this.usersService.createAuditEntry({
+        adminId: userId,
+        adminUsername: username,
+        action: 'create_recipe_type',
+        targetId: created.id,
+        targetName: created.name,
+      });
+      return created;
+    });
+  }
+
+  @Patch('types/:id')
+  @UseGuards(AdminGuard)
+  updateType(
+    @Param('id') id: string,
+    @Body() input: CreateRecipeTypeInput,
+    @Headers('authorization') authorization?: string,
+  ) {
+    const { isAdmin, userId, username } = this.getAdminPayload(authorization);
+
+    if (!isAdmin) {
+      throw new ForbiddenException('Samo admin moze da izmeni tip recepta');
+    }
+
+    return this.recipesService.updateType(id, input).then(async (updated) => {
+      await this.usersService.createAuditEntry({
+        adminId: userId,
+        adminUsername: username,
+        action: 'update_recipe_type',
+        targetId: updated.id,
+        targetName: updated.name,
+      });
+      return updated;
+    });
+  }
+
+  @Delete('types/:id')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AdminGuard)
+  deleteType(
+    @Param('id') id: string,
+    @Headers('authorization') authorization?: string,
+  ) {
+    const { isAdmin, userId, username } = this.getAdminPayload(authorization);
+
+    if (!isAdmin) {
+      throw new ForbiddenException('Samo admin moze da obrise tip recepta');
+    }
+
+    return this.recipesService.deleteType(id).then(async (result) => {
+      await this.usersService.createAuditEntry({
+        adminId: userId,
+        adminUsername: username,
+        action: 'delete_recipe_type',
+        targetId: id,
+        targetName: id,
+      });
+      return result;
+    });
   }
 
   @Get('mine')
@@ -185,6 +250,31 @@ export class RecipesController {
   ) {
     const { userId, isAdmin } = this.getUser(authorization);
     return this.recipesService.delete(id, userId, isAdmin);
+  }
+
+  private getAdminPayload(authorization?: string) {
+    const token = authorization?.startsWith('Bearer ')
+      ? authorization.slice('Bearer '.length)
+      : undefined;
+
+    if (!token) {
+      throw new UnauthorizedException('Morate biti prijavljeni');
+    }
+
+    try {
+      const payload = this.jwtService.verify(token);
+      return {
+        userId: String(payload.sub),
+        username: String(payload.username ?? ''),
+        isAdmin: Boolean(payload.isAdmin),
+      };
+    } catch (error) {
+      throw new UnauthorizedException(
+        error instanceof Error && error.name === 'TokenExpiredError'
+          ? 'Token je istekao'
+          : 'Neispravan token',
+      );
+    }
   }
 
   private getUser(authorization?: string) {

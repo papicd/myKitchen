@@ -150,14 +150,14 @@ export function Header() {
                     className={`${styles.accountMenu} ${accountMenuOpen ? styles.accountMenuOpen : ""}`}
                     role="menu"
                   >
+                    <Link className={styles.accountMenuItem} href="/profile" role="menuitem" onClick={close}>
+                      {t("profile")}
+                    </Link>
                     {user?.isAdmin ? (
                       <Link className={styles.accountMenuItem} href="/admin/users" role="menuitem" onClick={close}>
                         {t("adminPanel")}
                       </Link>
                     ) : null}
-                    <Link className={styles.accountMenuItem} href="/profile" role="menuitem" onClick={close}>
-                      {t("profile")}
-                    </Link>
                     <button
                       className={`${styles.accountMenuItem} ${styles.accountMenuLogout}`}
                       type="button"

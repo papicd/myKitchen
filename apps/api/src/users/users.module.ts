@@ -4,7 +4,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { Recipe, RecipeSchema } from '../recipes/schemas/recipe.schema';
+import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
 import { User, UserSchema } from './schemas/user.schema';
+import { AdminGuard } from '../auth/admin.guard';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
@@ -14,6 +16,7 @@ import { UsersService } from './users.service';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Recipe.name, schema: RecipeSchema },
+      { name: AuditLog.name, schema: AuditLogSchema },
     ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -25,7 +28,7 @@ import { UsersService } from './users.service';
     }),
   ],
   controllers: [UsersController],
-  providers: [UsersService],
+  providers: [UsersService, AdminGuard],
   exports: [UsersService],
 })
 export class UsersModule {}

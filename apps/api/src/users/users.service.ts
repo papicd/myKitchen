@@ -13,6 +13,7 @@ import { Model, Types } from 'mongoose';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Recipe } from '../recipes/schemas/recipe.schema';
 import { buildAccentInsensitivePattern } from '../shared/search-normalization';
+import { AuditLog } from './schemas/audit-log.schema';
 import { User } from './schemas/user.schema';
 
 export type CreateUserInput = {
@@ -79,6 +80,7 @@ export class UsersService implements OnApplicationBootstrap {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>,
     @InjectModel(Recipe.name) private readonly recipeModel: Model<Recipe>,
+    @InjectModel(AuditLog.name) private readonly auditLogModel: Model<AuditLog>,
     private readonly notificationsService: NotificationsService,
   ) {}
 
@@ -704,7 +706,7 @@ export class UsersService implements OnApplicationBootstrap {
     return this.notificationsService.markAllAsRead(userId);
   }
 
-  async setAdminStatus(targetUserId: string, actorUserId: string, isAdmin: boolean) {
+  async setAdminStatus(targetUserId: string, actorUserId: string, isAdmin: boolean, actorUsername = '') {
     if (targetUserId === actorUserId) {
       throw new ForbiddenException('Admin ne moze menjati sopstveni admin status');
     }
@@ -719,13 +721,21 @@ export class UsersService implements OnApplicationBootstrap {
       throw new NotFoundException('Korisnik nije pronadjen');
     }
 
+    await this.createAuditEntry({
+      adminId: actorUserId,
+      adminUsername: actorUsername,
+      action: isAdmin ? 'set_admin' : 'remove_admin',
+      targetId: targetUserId,
+      targetName: `@${updatedUser.username}`,
+    });
+
     return {
       ...this.toPublicUser(updatedUser),
       recipeCount: await this.recipeModel.countDocuments({ createdBy: updatedUser._id }),
     };
   }
 
-  async setRecommendationStatus(targetUserId: string, actorUserId: string, isRecommended: boolean) {
+  async setRecommendationStatus(targetUserId: string, actorUserId: string, isRecommended: boolean, actorUsername = '') {
     if (targetUserId === actorUserId) {
       throw new ForbiddenException('Admin ne moze preporuciti sopstveni nalog');
     }
@@ -745,6 +755,14 @@ export class UsersService implements OnApplicationBootstrap {
       { $set: { postedByRecommendedUser: isRecommended } },
     );
 
+    await this.createAuditEntry({
+      adminId: actorUserId,
+      adminUsername: actorUsername,
+      action: isRecommended ? 'set_recommended' : 'remove_recommended',
+      targetId: targetUserId,
+      targetName: `@${updatedUser.username}`,
+    });
+
     return {
       ...this.toPublicUser(updatedUser),
       recipeCount: await this.recipeModel.countDocuments({ createdBy: updatedUser._id }),
@@ -761,6 +779,87 @@ export class UsersService implements OnApplicationBootstrap {
       isAdmin: user.isAdmin,
       isRecommended: user.isRecommended ?? false,
       avatarUrl: user.avatarUrl ?? null,
+    };
+  }
+
+  async createAuditEntry(entry: {
+    adminId: string;
+    adminUsername: string;
+    action: string;
+    targetId?: string | null;
+    targetName?: string | null;
+  }) {
+    try {
+      await this.auditLogModel.create({
+        adminId: entry.adminId,
+        adminUsername: entry.adminUsername,
+        action: entry.action,
+        targetId: entry.targetId ?? null,
+        targetName: entry.targetName ?? null,
+      });
+    } catch {
+      // Audit log failure should not break the main action
+    }
+  }
+
+  async getAuditLogs(page = 1, limit = 20) {
+    const safeLimit = Math.min(limit, 100);
+    const total = await this.auditLogModel.countDocuments();
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const offset = (safePage - 1) * safeLimit;
+
+    const items = await this.auditLogModel
+      .find()
+      .sort({ createdAt: -1 })
+      .skip(offset)
+      .limit(safeLimit)
+      .lean();
+
+    return {
+      items: items.map((entry) => ({
+        id: String(entry._id),
+        adminId: entry.adminId,
+        adminUsername: entry.adminUsername,
+        action: entry.action,
+        targetId: entry.targetId ?? null,
+        targetName: entry.targetName ?? null,
+        createdAt: (entry as Record<string, unknown>).createdAt as string,
+      })),
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages,
+    };
+  }
+
+  async getAdminStats() {
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    const [
+      totalUsers,
+      totalRecipes,
+      adminUsers,
+      recommendedUsers,
+      newUsersThisWeek,
+      newRecipesThisWeek,
+    ] = await Promise.all([
+      this.userModel.countDocuments(),
+      this.recipeModel.countDocuments(),
+      this.userModel.countDocuments({ isAdmin: true }),
+      this.userModel.countDocuments({ isRecommended: true }),
+      this.userModel.countDocuments({ createdAt: { $gte: oneWeekAgo } }),
+      this.recipeModel.countDocuments({ createdAt: { $gte: oneWeekAgo } }),
+    ]);
+
+    return {
+      totalUsers,
+      totalRecipes,
+      adminUsers,
+      recommendedUsers,
+      newUsersThisWeek,
+      newRecipesThisWeek,
     };
   }
 

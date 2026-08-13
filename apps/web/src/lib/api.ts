@@ -1,12 +1,15 @@
 import {
   ActivityFeedItem,
+  AdminStats,
   AdminUser,
+  AuditLogEntry,
   AuthResponse,
   ChatConversationResponse,
   ChatConversationsResponse,
   ChatMessage,
   NotificationsResponse,
   PaginatedAdminUsers,
+  PaginatedAuditLog,
   RecipeCollection,
   RecipeBrowseFilters,
   RecipeBrowseResponse,
@@ -417,6 +420,59 @@ export function createRecipeType(
       : [created];
     return created;
   });
+}
+
+export function updateRecipeType(
+  id: string,
+  body: { name: string; color: string },
+  token: string,
+) {
+  return request<RecipeType>(`/recipes/types/${id}`, {
+    token,
+    body,
+    method: 'PATCH',
+  }).then((updated) => {
+    if (recipeTypesCache) {
+      recipeTypesCache = recipeTypesCache
+        .map((t) => (t.id === updated.id ? updated : t))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return updated;
+  });
+}
+
+export function deleteRecipeType(id: string, token: string) {
+  return request<{ success: boolean }>(`/recipes/types/${id}`, {
+    token,
+    method: 'DELETE',
+  }).then((result) => {
+    if (recipeTypesCache) {
+      recipeTypesCache = recipeTypesCache.filter((t) => t.id !== id);
+    }
+    return result;
+  });
+}
+
+export function getAdminStats(token: string) {
+  return request<AdminStats>('/users/admin/stats', { token });
+}
+
+export function getAuditLog(
+  token: string,
+  filters: { page?: number; limit?: number } = {},
+) {
+  const params = new URLSearchParams();
+
+  if (typeof filters.page === 'number') {
+    params.set('page', String(filters.page));
+  }
+
+  if (typeof filters.limit === 'number') {
+    params.set('limit', String(filters.limit));
+  }
+
+  const query = params.toString();
+  return request<PaginatedAuditLog>(`/users/admin/audit-log${query ? `?${query}` : ''}`, { token });
 }
 
 // ─── Chat ────────────────────────────────────────────────────────────────────

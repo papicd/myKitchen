@@ -192,3 +192,30 @@ export type ChatConversationResponse = {
   otherUser: ChatUser;
 };
 
+export type AuditLogEntry = {
+  id: string;
+  adminId: string;
+  adminUsername: string;
+  action: string;
+  targetId: string | null;
+  targetName: string | null;
+  createdAt: string;
+};
+
+export type PaginatedAuditLog = {
+  items: AuditLogEntry[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+export type AdminStats = {
+  totalUsers: number;
+  totalRecipes: number;
+  adminUsers: number;
+  recommendedUsers: number;
+  newUsersThisWeek: number;
+  newRecipesThisWeek: number;
+};
+

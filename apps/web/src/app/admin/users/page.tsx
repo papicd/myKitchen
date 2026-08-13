@@ -2,25 +2,47 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { PageSpinner } from "../../../components/PageSpinner";
-import { createRecipeType, getRecipeTypes, getUsers, updateUserRecommendation, updateUserAdmin } from "../../../lib/api";
+import {
+  createRecipeType,
+  deleteRecipeType,
+  getAdminStats,
+  getAuditLog,
+  getRecipeTypes,
+  getUsers,
+  updateRecipeType,
+  updateUserAdmin,
+  updateUserRecommendation,
+} from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useTranslation } from "../../../lib/useTranslation";
-import { AdminUser, RecipeType } from "../../../lib/types";
+import { AdminStats, AdminUser, AuditLogEntry, RecipeType } from "../../../lib/types";
 import pageStyles from "../../page.module.scss";
 import styles from "./page.module.scss";
 
 const USERS_PAGE_SIZE = 10;
+const AUDIT_PAGE_SIZE = 20;
 
-type AdminTab = "users" | "types";
+type AdminTab = "stats" | "users" | "types" | "audit";
+
+type AdminConfirm = {
+  user: AdminUser;
+  nextValue: boolean;
+};
+
+type TypeDeleteConfirm = {
+  type: RecipeType;
+};
 
 export default function AdminUsersPage() {
   const { user, token, isLoggedIn, showApiError, showSuccess } = useAuth();
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<AdminTab>("users");
+  const [activeTab, setActiveTab] = useState<AdminTab>("stats");
 
+  // ── Users tab ──────────────────────────────────────────────────
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [loadingUsers, setLoadingUsers] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [busyAdminId, setBusyAdminId] = useState<string | null>(null);
   const [usersError, setUsersError] = useState("");
@@ -29,19 +51,37 @@ export default function AdminUsersPage() {
   const [userPage, setUserPage] = useState(1);
   const [userTotal, setUserTotal] = useState(0);
   const [userTotalPages, setUserTotalPages] = useState(1);
+  const [adminConfirm, setAdminConfirm] = useState<AdminConfirm | null>(null);
 
+  // ── Recipe types tab ───────────────────────────────────────────
   const [recipeTypes, setRecipeTypes] = useState<RecipeType[]>([]);
   const [loadingTypes, setLoadingTypes] = useState(false);
   const [typesError, setTypesError] = useState("");
   const [creatingType, setCreatingType] = useState(false);
   const [newTypeName, setNewTypeName] = useState("");
   const [newTypeColor, setNewTypeColor] = useState("#22C55E");
+  const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editColor, setEditColor] = useState("#22C55E");
+  const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
+  const [typeDeleteConfirm, setTypeDeleteConfirm] = useState<TypeDeleteConfirm | null>(null);
+  const [deletingTypeId, setDeletingTypeId] = useState<string | null>(null);
 
+  // ── Stats tab ──────────────────────────────────────────────────
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [loadingStats, setLoadingStats] = useState(false);
+  const [statsError, setStatsError] = useState("");
+
+  // ── Audit tab ──────────────────────────────────────────────────
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [loadingAudit, setLoadingAudit] = useState(false);
+  const [auditError, setAuditError] = useState("");
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditTotalPages, setAuditTotalPages] = useState(1);
+
+  // ── Load users ─────────────────────────────────────────────────
   useEffect(() => {
-    if (!token || !user?.isAdmin || activeTab !== "users") {
-      setLoadingUsers(false);
-      return;
-    }
+    if (!token || !user?.isAdmin || activeTab !== "users") return;
 
     setLoadingUsers(true);
     setUsersError("");
@@ -60,10 +100,9 @@ export default function AdminUsersPage() {
       .finally(() => setLoadingUsers(false));
   }, [activeTab, showApiError, token, user?.isAdmin, userPage, userQuery, t]);
 
+  // ── Load recipe types ──────────────────────────────────────────
   useEffect(() => {
-    if (!token || !user?.isAdmin || activeTab !== "types") {
-      return;
-    }
+    if (!token || !user?.isAdmin || activeTab !== "types") return;
 
     setLoadingTypes(true);
     setTypesError("");
@@ -77,14 +116,51 @@ export default function AdminUsersPage() {
       .finally(() => setLoadingTypes(false));
   }, [activeTab, showApiError, token, user?.isAdmin, t]);
 
-  async function toggleAdmin(target: AdminUser) {
-    if (!token) return;
+  // ── Load stats ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (!token || !user?.isAdmin || activeTab !== "stats") return;
+
+    setLoadingStats(true);
+    setStatsError("");
+
+    getAdminStats(token)
+      .then(setStats)
+      .catch((err) => {
+        setStatsError(err instanceof Error ? err.message : t("statsLoadFailed"));
+        showApiError(err, t("statsLoadFailed"));
+      })
+      .finally(() => setLoadingStats(false));
+  }, [activeTab, showApiError, token, user?.isAdmin, t]);
+
+  // ── Load audit log ─────────────────────────────────────────────
+  useEffect(() => {
+    if (!token || !user?.isAdmin || activeTab !== "audit") return;
+
+    setLoadingAudit(true);
+    setAuditError("");
+
+    getAuditLog(token, { page: auditPage, limit: AUDIT_PAGE_SIZE })
+      .then((response) => {
+        setAuditLogs(response.items);
+        setAuditPage(response.page);
+        setAuditTotalPages(response.totalPages);
+      })
+      .catch((err) => {
+        setAuditError(err instanceof Error ? err.message : t("cannotLoadAuditLog"));
+        showApiError(err, t("cannotLoadAuditLog"));
+      })
+      .finally(() => setLoadingAudit(false));
+  }, [activeTab, showApiError, token, user?.isAdmin, auditPage, t]);
+
+  // ── User action handlers ───────────────────────────────────────
+  async function confirmToggleAdmin() {
+    if (!token || !adminConfirm) return;
+    const { user: target, nextValue } = adminConfirm;
+    setAdminConfirm(null);
 
     setBusyAdminId(target.id);
-    setUsersError("");
-
     try {
-      const updated = await updateUserAdmin(target.id, !target.isAdmin, token);
+      const updated = await updateUserAdmin(target.id, nextValue, token);
       setUsers((prev) => prev.map((entry) => (entry.id === updated.id ? { ...entry, ...updated } : entry)));
       showSuccess(t("adminUpdatedSuccess"));
     } catch (err) {
@@ -98,8 +174,6 @@ export default function AdminUsersPage() {
     if (!token) return;
 
     setBusyId(target.id);
-    setUsersError("");
-
     try {
       const updated = await updateUserRecommendation(target.id, !target.isRecommended, token);
       setUsers((prev) => prev.map((entry) => (entry.id === updated.id ? { ...entry, ...updated } : entry)));
@@ -111,6 +185,7 @@ export default function AdminUsersPage() {
     }
   }
 
+  // ── Recipe type handlers ───────────────────────────────────────
   async function handleTypeCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!token) return;
@@ -130,6 +205,52 @@ export default function AdminUsersPage() {
     }
   }
 
+  function startEditType(type: RecipeType) {
+    setEditingTypeId(type.id);
+    setEditName(type.name);
+    setEditColor(type.color);
+  }
+
+  function cancelEditType() {
+    setEditingTypeId(null);
+  }
+
+  async function saveEditType(id: string) {
+    if (!token) return;
+
+    setSavingTypeId(id);
+    try {
+      const updated = await updateRecipeType(id, { name: editName, color: editColor }, token);
+      setRecipeTypes((prev) =>
+        prev.map((t) => (t.id === updated.id ? updated : t)).sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setEditingTypeId(null);
+      showSuccess(t("recipeTypeUpdated"));
+    } catch (err) {
+      showApiError(err, t("cannotUpdateRecipeType"));
+    } finally {
+      setSavingTypeId(null);
+    }
+  }
+
+  async function confirmDeleteType() {
+    if (!token || !typeDeleteConfirm) return;
+    const { type } = typeDeleteConfirm;
+    setTypeDeleteConfirm(null);
+
+    setDeletingTypeId(type.id);
+    try {
+      await deleteRecipeType(type.id, token);
+      setRecipeTypes((prev) => prev.filter((t) => t.id !== type.id));
+      showSuccess(t("recipeTypeDeleted"));
+    } catch (err) {
+      showApiError(err, t("cannotDeleteRecipeType"));
+    } finally {
+      setDeletingTypeId(null);
+    }
+  }
+
+  // ── User search handlers ───────────────────────────────────────
   function submitUserSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setUserPage(1);
@@ -142,6 +263,28 @@ export default function AdminUsersPage() {
     setUserPage(1);
   }
 
+  function formatAuditAction(action: string) {
+    const map: Record<string, string> = {
+      set_admin: t("auditActionSetAdmin"),
+      remove_admin: t("auditActionRemoveAdmin"),
+      set_recommended: t("auditActionSetRecommended"),
+      remove_recommended: t("auditActionRemoveRecommended"),
+      create_recipe_type: t("auditActionCreateRecipeType"),
+      update_recipe_type: t("auditActionUpdateRecipeType"),
+      delete_recipe_type: t("auditActionDeleteRecipeType"),
+    };
+    return map[action] ?? action;
+  }
+
+  function formatDate(dateStr: string) {
+    try {
+      return new Date(dateStr).toLocaleString();
+    } catch {
+      return dateStr;
+    }
+  }
+
+  // ── Auth guards ────────────────────────────────────────────────
   if (!isLoggedIn) {
     return (
       <main className={pageStyles.page}>
@@ -170,6 +313,33 @@ export default function AdminUsersPage() {
 
   return (
     <main className={pageStyles.page}>
+      {/* Confirm dialogs */}
+      {adminConfirm ? (
+        <ConfirmDialog
+          title={t("confirmAdminTitle")}
+          description={
+            adminConfirm.nextValue
+              ? t("confirmAdminAssign", { username: adminConfirm.user.username })
+              : t("confirmAdminRemove", { username: adminConfirm.user.username })
+          }
+          confirmLabel={t("confirmAdminAction")}
+          loading={busyAdminId === adminConfirm.user.id}
+          onConfirm={confirmToggleAdmin}
+          onCancel={() => setAdminConfirm(null)}
+        />
+      ) : null}
+
+      {typeDeleteConfirm ? (
+        <ConfirmDialog
+          title={t("deleteRecipeTypeTitle")}
+          description={t("deleteRecipeTypeConfirm", { name: typeDeleteConfirm.type.name })}
+          confirmLabel={t("delete")}
+          loading={deletingTypeId === typeDeleteConfirm.type.id}
+          onConfirm={confirmDeleteType}
+          onCancel={() => setTypeDeleteConfirm(null)}
+        />
+      ) : null}
+
       <header className={pageStyles.pageHeader}>
         <div>
           <h1>{t("adminPanel")}</h1>
@@ -178,23 +348,59 @@ export default function AdminUsersPage() {
       </header>
 
       <section className={pageStyles.card}>
+        {/* ── Tabs ──────────────────────────────────────────────── */}
         <div className={styles.tabs}>
-          <button
-            type="button"
-            className={`${styles.tabBtn} ${activeTab === "users" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("users")}
-          >
-            {t("adminUsersTab")}
-          </button>
-          <button
-            type="button"
-            className={`${styles.tabBtn} ${activeTab === "types" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("types")}
-          >
-            {t("adminRecipeTypesTab")}
-          </button>
+          {(["stats", "users", "types", "audit"] as AdminTab[]).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`${styles.tabBtn} ${activeTab === tab ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab === "stats" ? t("adminStatsTab") : null}
+              {tab === "users" ? t("adminUsersTab") : null}
+              {tab === "types" ? t("adminRecipeTypesTab") : null}
+              {tab === "audit" ? t("adminAuditTab") : null}
+            </button>
+          ))}
         </div>
 
+        {/* ── Stats tab ─────────────────────────────────────────── */}
+        {activeTab === "stats" ? (
+          <div className={styles.tabPanel}>
+            {loadingStats ? <PageSpinner label={t("loadingStats")} /> : null}
+            {statsError && !loadingStats ? <p className={pageStyles.error}>{statsError}</p> : null}
+
+            {stats && !loadingStats ? (
+              <div className={styles.statsGrid}>
+                <div className={styles.statCard}>
+                  <p className={styles.statValue}>{stats.totalUsers}</p>
+                  <p className={styles.statLabel}>{t("statsTotalUsers")}</p>
+                  {stats.newUsersThisWeek > 0 ? (
+                    <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newUsersThisWeek })}</p>
+                  ) : null}
+                </div>
+                <div className={styles.statCard}>
+                  <p className={styles.statValue}>{stats.totalRecipes}</p>
+                  <p className={styles.statLabel}>{t("statsTotalRecipes")}</p>
+                  {stats.newRecipesThisWeek > 0 ? (
+                    <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newRecipesThisWeek })}</p>
+                  ) : null}
+                </div>
+                <div className={styles.statCard}>
+                  <p className={styles.statValue}>{stats.adminUsers}</p>
+                  <p className={styles.statLabel}>{t("statsAdminUsers")}</p>
+                </div>
+                <div className={styles.statCard}>
+                  <p className={styles.statValue}>{stats.recommendedUsers}</p>
+                  <p className={styles.statLabel}>{t("statsRecommendedUsers")}</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* ── Users tab ─────────────────────────────────────────── */}
         {activeTab === "users" ? (
           <div className={styles.tabPanel}>
             <form className={styles.searchBar} onSubmit={submitUserSearch}>
@@ -220,7 +426,6 @@ export default function AdminUsersPage() {
 
             {usersError ? <p className={pageStyles.error}>{usersError}</p> : null}
             {loadingUsers ? <PageSpinner label={t("loadingUsers")} /> : null}
-
             {!loadingUsers && users.length === 0 ? <p className={pageStyles.muted}>{t("noUsersFound")}</p> : null}
 
             {!loadingUsers && users.length > 0 ? (
@@ -228,6 +433,7 @@ export default function AdminUsersPage() {
                 {users.map((entry) => {
                   const isSelf = entry.id === user.id;
                   const isBusy = busyId === entry.id;
+                  const isAdminBusy = busyAdminId === entry.id;
 
                   return (
                     <article key={entry.id} className={`${pageStyles.card} ${styles.userRow}`}>
@@ -266,10 +472,10 @@ export default function AdminUsersPage() {
                         <button
                           type="button"
                           className={entry.isAdmin ? styles.secondary : styles.primary}
-                          onClick={() => toggleAdmin(entry)}
-                          disabled={isSelf || busyAdminId === entry.id}
+                          onClick={() => setAdminConfirm({ user: entry, nextValue: !entry.isAdmin })}
+                          disabled={isSelf || isAdminBusy}
                         >
-                          {busyAdminId === entry.id
+                          {isAdminBusy
                             ? t("saving")
                             : entry.isAdmin
                               ? t("removeAdmin")
@@ -288,7 +494,7 @@ export default function AdminUsersPage() {
                   type="button"
                   className={styles.secondary}
                   disabled={userPage <= 1}
-                  onClick={() => setUserPage((value) => Math.max(1, value - 1))}
+                  onClick={() => setUserPage((v) => Math.max(1, v - 1))}
                 >
                   {t("previous")}
                 </button>
@@ -297,7 +503,7 @@ export default function AdminUsersPage() {
                   type="button"
                   className={styles.secondary}
                   disabled={userPage >= userTotalPages}
-                  onClick={() => setUserPage((value) => Math.min(userTotalPages, value + 1))}
+                  onClick={() => setUserPage((v) => Math.min(userTotalPages, v + 1))}
                 >
                   {t("next")}
                 </button>
@@ -306,6 +512,7 @@ export default function AdminUsersPage() {
           </div>
         ) : null}
 
+        {/* ── Recipe Types tab ──────────────────────────────────── */}
         {activeTab === "types" ? (
           <div className={styles.tabPanel}>
             <p className={pageStyles.muted}>{t("recipeTypesAdminDescription")}</p>
@@ -339,15 +546,126 @@ export default function AdminUsersPage() {
 
             {!loadingTypes ? (
               <div className={styles.typesList}>
-                {recipeTypes.map((type) => (
-                  <article key={type.id} className={styles.typeRow}>
-                    <span className={styles.typeSwatch} style={{ backgroundColor: type.color }} aria-hidden="true" />
-                    <div>
-                      <p className={styles.typeName}>{type.name}</p>
-                      <p className={pageStyles.muted}>{type.color}</p>
-                    </div>
-                  </article>
+                {recipeTypes.map((type) => {
+                  const isEditing = editingTypeId === type.id;
+                  const isSaving = savingTypeId === type.id;
+                  const isDeleting = deletingTypeId === type.id;
+
+                  return (
+                    <article key={type.id} className={styles.typeRow}>
+                      {isEditing ? (
+                        <div className={styles.typeEditRow}>
+                          <input
+                            type="color"
+                            value={editColor}
+                            onChange={(e) => setEditColor(e.target.value)}
+                            className={styles.typeColorPicker}
+                          />
+                          <input
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            className={styles.typeEditInput}
+                          />
+                          <button
+                            type="button"
+                            className={styles.primary}
+                            onClick={() => saveEditType(type.id)}
+                            disabled={isSaving}
+                          >
+                            {isSaving ? t("saving") : t("saveRecipeType")}
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.secondary}
+                            onClick={cancelEditType}
+                            disabled={isSaving}
+                          >
+                            {t("cancelEdit")}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className={styles.typeSwatch} style={{ backgroundColor: type.color }} aria-hidden="true" />
+                          <div className={styles.typeInfo}>
+                            <p className={styles.typeName}>{type.name}</p>
+                            <p className={pageStyles.muted}>{type.color}</p>
+                          </div>
+                          <div className={styles.typeActions}>
+                            <button
+                              type="button"
+                              className={styles.secondary}
+                              onClick={() => startEditType(type)}
+                              disabled={isDeleting}
+                            >
+                              {t("editRecipeType")}
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.danger}
+                              onClick={() => setTypeDeleteConfirm({ type })}
+                              disabled={isDeleting}
+                            >
+                              {isDeleting ? t("deleting") : t("deleteRecipeTypeButton")}
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* ── Audit Log tab ─────────────────────────────────────── */}
+        {activeTab === "audit" ? (
+          <div className={styles.tabPanel}>
+            {loadingAudit ? <PageSpinner label={t("loadingAuditLogs")} /> : null}
+            {auditError && !loadingAudit ? <p className={pageStyles.error}>{auditError}</p> : null}
+
+            {!loadingAudit && auditLogs.length === 0 ? (
+              <p className={pageStyles.muted}>{t("noAuditLogs")}</p>
+            ) : null}
+
+            {!loadingAudit && auditLogs.length > 0 ? (
+              <div className={styles.auditTable}>
+                <div className={styles.auditHeader}>
+                  <span>{t("auditTime")}</span>
+                  <span>{t("auditAdmin")}</span>
+                  <span>{t("auditAction")}</span>
+                  <span>{t("auditTarget")}</span>
+                </div>
+                {auditLogs.map((entry) => (
+                  <div key={entry.id} className={styles.auditRow}>
+                    <span className={styles.auditTime}>{formatDate(entry.createdAt)}</span>
+                    <span className={styles.auditAdminName}>@{entry.adminUsername}</span>
+                    <span className={styles.auditActionCell}>{formatAuditAction(entry.action)}</span>
+                    <span className={pageStyles.muted}>{entry.targetName ?? "—"}</span>
+                  </div>
                 ))}
+              </div>
+            ) : null}
+
+            {!loadingAudit && auditTotalPages > 1 ? (
+              <div className={styles.pagination}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  disabled={auditPage <= 1}
+                  onClick={() => setAuditPage((v) => Math.max(1, v - 1))}
+                >
+                  {t("previous")}
+                </button>
+                <span className={styles.pageInfo}>{t("adminUsersPagination", { page: auditPage, totalPages: auditTotalPages })}</span>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  disabled={auditPage >= auditTotalPages}
+                  onClick={() => setAuditPage((v) => Math.min(auditTotalPages, v + 1))}
+                >
+                  {t("next")}
+                </button>
               </div>
             ) : null}
           </div>

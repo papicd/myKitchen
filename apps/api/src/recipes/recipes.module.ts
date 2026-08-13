@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UsersModule } from '../users/users.module';
+import { AdminGuard } from '../auth/admin.guard';
 import { RecipeType, RecipeTypeSchema } from './schemas/recipe-type.schema';
 import { Recipe, RecipeSchema } from './schemas/recipe.schema';
 import { RecipesController } from './recipes.controller';
@@ -26,6 +27,6 @@ import { RecipesService } from './recipes.service';
     }),
   ],
   controllers: [RecipesController],
-  providers: [RecipesService],
+  providers: [RecipesService, AdminGuard],
 })
 export class RecipesModule {}

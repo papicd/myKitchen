@@ -11,8 +11,10 @@ import {
   Post,
   Query,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { AdminGuard } from '../auth/admin.guard';
 import { UpdateOwnProfileInput, UsersService } from './users.service';
 
 @Controller('users')
@@ -23,6 +25,7 @@ export class UsersController {
   ) {}
 
   @Get()
+  @UseGuards(AdminGuard)
   findAll(
     @Headers('authorization') authorization?: string,
     @Query('query') query?: string,
@@ -136,6 +139,27 @@ export class UsersController {
     return this.createAuthResponse(user);
   }
 
+  @Get('admin/stats')
+  @UseGuards(AdminGuard)
+  getStats(@Headers('authorization') authorization?: string) {
+    this.getAdminUser(authorization);
+    return this.usersService.getAdminStats();
+  }
+
+  @Get('admin/audit-log')
+  @UseGuards(AdminGuard)
+  getAuditLog(
+    @Headers('authorization') authorization?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    this.getAdminUser(authorization);
+    return this.usersService.getAuditLogs(
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
+    );
+  }
+
   @Post(':id/follow')
   toggleFollow(
     @Param('id') id: string,
@@ -155,23 +179,25 @@ export class UsersController {
   }
 
   @Patch(':id/recommendation')
+  @UseGuards(AdminGuard)
   updateRecommendation(
     @Param('id') id: string,
     @Body() body: { isRecommended?: boolean },
     @Headers('authorization') authorization?: string,
   ) {
-    const { userId } = this.getAdminUser(authorization);
-    return this.usersService.setRecommendationStatus(id, userId, Boolean(body.isRecommended));
+    const { userId, username } = this.getAdminUser(authorization);
+    return this.usersService.setRecommendationStatus(id, userId, Boolean(body.isRecommended), username);
   }
 
   @Patch(':id/admin')
+  @UseGuards(AdminGuard)
   updateAdmin(
     @Param('id') id: string,
     @Body() body: { isAdmin?: boolean },
     @Headers('authorization') authorization?: string,
   ) {
-    const { userId } = this.getAdminUser(authorization);
-    return this.usersService.setAdminStatus(id, userId, Boolean(body.isAdmin));
+    const { userId, username } = this.getAdminUser(authorization);
+    return this.usersService.setAdminStatus(id, userId, Boolean(body.isAdmin), username);
   }
 
   private getAdminUser(authorization?: string) {
@@ -192,6 +218,7 @@ export class UsersController {
 
       return {
         userId: String(payload.sub),
+        username: String(payload.username ?? ''),
         isAdmin: Boolean(payload.isAdmin),
       };
     } catch (error) {

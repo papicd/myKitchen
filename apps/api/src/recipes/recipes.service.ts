@@ -355,6 +355,49 @@ export class RecipesService implements OnApplicationBootstrap {
     return output;
   }
 
+  async updateType(id: string, input: CreateRecipeTypeInput) {
+    const name = (input.name ?? '').trim();
+    const color = this.normalizeColor(input.color ?? '');
+
+    if (!name) {
+      throw new BadRequestException('Naziv tipa recepta je obavezan');
+    }
+
+    const existing = await this.recipeTypeModel.findOne({
+      _id: { $ne: id },
+      name: { $regex: `^${buildAccentInsensitivePattern(name)}$`, $options: 'i' },
+    });
+
+    if (existing) {
+      throw new BadRequestException('Tip recepta sa ovim nazivom vec postoji');
+    }
+
+    const updated = await this.recipeTypeModel.findByIdAndUpdate(
+      id,
+      { name, color },
+      { new: true },
+    );
+
+    if (!updated) {
+      throw new NotFoundException('Tip recepta nije pronadjen');
+    }
+
+    const output = this.toRecipeType(updated);
+    this.recipeTypeLookup.set(output.id, output);
+    return output;
+  }
+
+  async deleteType(id: string) {
+    const deleted = await this.recipeTypeModel.findByIdAndDelete(id);
+
+    if (!deleted) {
+      throw new NotFoundException('Tip recepta nije pronadjen');
+    }
+
+    this.recipeTypeLookup.delete(id);
+    return { success: true };
+  }
+
   async create(input: CreateRecipeInput, userId: string) {
     const author = await this.usersService.findById(userId);
     const title = this.normalizeRequiredText(input.title, 'Naziv recepta je obavezan');
