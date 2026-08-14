@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 declare module '@testing-library/react' {
   export const render: (...args: any[]) => any;
   export const screen: any;

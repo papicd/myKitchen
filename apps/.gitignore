@@ -1,6 +1,9 @@
 # IDE settings
 .idea/
 
+# Lock files
+**/package-lock.json
+
 # Local Next.js/generated check folders
 .next-dev/
 .next-build/

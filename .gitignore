@@ -14,3 +14,5 @@ ios/
 
 *.log
 *.tsbuildinfo
+**/package-lock.json
+
