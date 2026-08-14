@@ -22,6 +22,11 @@
         "name": "next"
       }
     ],
+    "types": [
+      "jest",
+      "@testing-library/jest-dom",
+      "node"
+    ],
     "paths": {
       "@/*": [
         "./src/*"
@@ -30,6 +35,7 @@
   },
   "include": [
     "**/*.ts",
+    "**/*.d.ts",
     "**/*.tsx",
     ".next-dev/types/**/*.ts",
     ".next-build/types/**/*.ts",
