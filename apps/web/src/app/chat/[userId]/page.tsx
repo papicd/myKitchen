@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { Avatar } from "../../../components/Avatar";
 import { PageSpinner } from "../../../components/PageSpinner";
 import { getChatConversation, sendChatMessage } from "../../../lib/api";
@@ -21,8 +21,9 @@ function formatMessageTime(dateStr: string) {
 export default function ConversationPage({
   params,
 }: {
-  params: { userId: string };
+  params: Promise<{ userId: string }>;
 }) {
+  const { userId: otherUserId } = use(params);
   const { token, isLoggedIn, user, showApiError } = useAuth();
   const { t } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -34,7 +35,6 @@ export default function ConversationPage({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const latestMessageIdRef = useRef<string | null>(null);
 
-  const otherUserId = params.userId;
 
   function scrollToBottom(behavior: ScrollBehavior = "smooth") {
     bottomRef.current?.scrollIntoView({ behavior });
