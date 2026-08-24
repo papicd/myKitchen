@@ -23,6 +23,7 @@ import styles from "./page.module.scss";
 
 const USERS_PAGE_SIZE = 10;
 const AUDIT_PAGE_SIZE = 20;
+const AUDIT_PREVIEW_LIMIT = 5;
 
 type AdminTab = "stats" | "users" | "types" | "audit";
 
@@ -78,6 +79,9 @@ export default function AdminUsersPage() {
   const [auditError, setAuditError] = useState("");
   const [auditPage, setAuditPage] = useState(1);
   const [auditTotalPages, setAuditTotalPages] = useState(1);
+  const [auditPreview, setAuditPreview] = useState<AuditLogEntry[]>([]);
+  const [loadingAuditPreview, setLoadingAuditPreview] = useState(false);
+  const [auditPreviewError, setAuditPreviewError] = useState("");
 
   // ── Load users ─────────────────────────────────────────────────
   useEffect(() => {
@@ -151,6 +155,24 @@ export default function AdminUsersPage() {
       })
       .finally(() => setLoadingAudit(false));
   }, [activeTab, showApiError, token, user?.isAdmin, auditPage, t]);
+
+  // ── Load compact audit preview for the stats tab ───────────────
+  useEffect(() => {
+    if (!token || !user?.isAdmin || activeTab !== "stats") return;
+
+    setLoadingAuditPreview(true);
+    setAuditPreviewError("");
+
+    getAuditLog(token, { page: 1, limit: AUDIT_PREVIEW_LIMIT })
+      .then((response) => {
+        setAuditPreview(response.items);
+      })
+      .catch((err) => {
+        setAuditPreviewError(err instanceof Error ? err.message : t("cannotLoadAuditLog"));
+        showApiError(err, t("cannotLoadAuditLog"));
+      })
+      .finally(() => setLoadingAuditPreview(false));
+  }, [activeTab, showApiError, token, user?.isAdmin, t]);
 
   // ── User action handlers ───────────────────────────────────────
   async function confirmToggleAdmin() {
@@ -372,30 +394,67 @@ export default function AdminUsersPage() {
             {statsError && !loadingStats ? <p className={pageStyles.error}>{statsError}</p> : null}
 
             {stats && !loadingStats ? (
-              <div className={styles.statsGrid}>
-                <div className={styles.statCard}>
-                  <p className={styles.statValue}>{stats.totalUsers}</p>
-                  <p className={styles.statLabel}>{t("statsTotalUsers")}</p>
-                  {stats.newUsersThisWeek > 0 ? (
-                    <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newUsersThisWeek })}</p>
+              <>
+                <div className={styles.statsGrid}>
+                  <div className={styles.statCard}>
+                    <p className={styles.statValue}>{stats.totalUsers}</p>
+                    <p className={styles.statLabel}>{t("statsTotalUsers")}</p>
+                    {stats.newUsersThisWeek > 0 ? (
+                      <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newUsersThisWeek })}</p>
+                    ) : null}
+                  </div>
+                  <div className={styles.statCard}>
+                    <p className={styles.statValue}>{stats.totalRecipes}</p>
+                    <p className={styles.statLabel}>{t("statsTotalRecipes")}</p>
+                    {stats.newRecipesThisWeek > 0 ? (
+                      <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newRecipesThisWeek })}</p>
+                    ) : null}
+                  </div>
+                  <div className={styles.statCard}>
+                    <p className={styles.statValue}>{stats.adminUsers}</p>
+                    <p className={styles.statLabel}>{t("statsAdminUsers")}</p>
+                  </div>
+                  <div className={styles.statCard}>
+                    <p className={styles.statValue}>{stats.recommendedUsers}</p>
+                    <p className={styles.statLabel}>{t("statsRecommendedUsers")}</p>
+                  </div>
+                </div>
+
+                <div className={styles.auditPreviewSection}>
+                  <div className={styles.auditPreviewHeader}>
+                    <h2>{t("adminAuditTab")}</h2>
+                    <button type="button" className={styles.secondary} onClick={() => setActiveTab("audit")}>
+                      {t("open")} {t("adminAuditTab")}
+                    </button>
+                  </div>
+
+                  {loadingAuditPreview ? <PageSpinner label={t("loadingAuditLogs")} /> : null}
+                  {auditPreviewError && !loadingAuditPreview ? <p className={pageStyles.error}>{auditPreviewError}</p> : null}
+
+                  {!loadingAuditPreview && auditPreview.length === 0 ? (
+                    <p className={pageStyles.muted}>{t("noAuditLogs")}</p>
+                  ) : null}
+
+                  {!loadingAuditPreview && auditPreview.length > 0 ? (
+                    <div className={styles.auditTable}>
+                      <div className={styles.auditHeader}>
+                        <span>{t("auditTime")}</span>
+                        <span>{t("auditAdmin")}</span>
+                        <span>{t("auditAction")}</span>
+                        <span>{t("auditTarget")}</span>
+                      </div>
+                      {auditPreview.map((entry) => (
+                        <div key={entry.id} className={styles.auditRow}>
+                          <span className={styles.auditTime}>{formatDate(entry.createdAt)}</span>
+                          <span className={styles.auditAdminName}>@{entry.adminUsername}</span>
+                          <span className={styles.auditActionCell}>{formatAuditAction(entry.action)}</span>
+                          <span className={pageStyles.muted}>{entry.targetName ?? "-"}</span>
+                        </div>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
-                <div className={styles.statCard}>
-                  <p className={styles.statValue}>{stats.totalRecipes}</p>
-                  <p className={styles.statLabel}>{t("statsTotalRecipes")}</p>
-                  {stats.newRecipesThisWeek > 0 ? (
-                    <p className={styles.statDelta}>{t("statsNewThisWeek", { count: stats.newRecipesThisWeek })}</p>
-                  ) : null}
-                </div>
-                <div className={styles.statCard}>
-                  <p className={styles.statValue}>{stats.adminUsers}</p>
-                  <p className={styles.statLabel}>{t("statsAdminUsers")}</p>
-                </div>
-                <div className={styles.statCard}>
-                  <p className={styles.statValue}>{stats.recommendedUsers}</p>
-                  <p className={styles.statLabel}>{t("statsRecommendedUsers")}</p>
-                </div>
-              </div>
+              </>
             ) : null}
           </div>
         ) : null}

@@ -281,6 +281,25 @@
   color: var(--success, #22C55E);
 }
 
+.auditPreviewSection {
+  display: grid;
+  gap: 12px;
+}
+
+.auditPreviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+}
+
 // ── Audit log table ────────────────────────────────────────────────
 
 .auditTable {

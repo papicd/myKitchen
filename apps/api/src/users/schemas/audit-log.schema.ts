@@ -14,12 +14,11 @@ export class AuditLog {
   @Prop({ required: true })
   action: string;
 
-  @Prop({ default: null })
+  @Prop({ type: String, default: null })
   targetId: string | null;
 
-  @Prop({ default: null })
+  @Prop({ type: String, default: null })
   targetName: string | null;
 }
 
 export const AuditLogSchema = SchemaFactory.createForClass(AuditLog);
-
