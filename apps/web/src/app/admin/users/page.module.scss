@@ -131,7 +131,7 @@
 
 .typeForm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px auto;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 1.2fr) 160px auto;
   gap: 10px;
   align-items: end;
 
@@ -146,7 +146,8 @@
     }
   }
 
-  input {
+  input,
+  textarea {
     min-height: 42px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -154,6 +155,12 @@
     color: var(--foreground);
     font: inherit;
     padding: 0 12px;
+  }
+
+  textarea {
+    min-height: 72px;
+    padding: 10px 12px;
+    resize: vertical;
   }
 
   input[type="color"] {
@@ -217,6 +224,18 @@
   background: var(--input);
   color: var(--foreground);
   font: inherit;
+}
+
+.typeEditTextarea {
+  flex: 1 1 220px;
+  min-height: 72px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--input);
+  color: var(--foreground);
+  font: inherit;
+  resize: vertical;
 }
 
 .danger {
@@ -405,6 +424,13 @@
   color: var(--foreground);
 }
 
+.typeDescription {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
 .secondary {
   min-height: 42px;
   border: 1px solid var(--border);
@@ -436,7 +462,7 @@
 
 @media (max-width: 980px) {
   .typeForm {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
     button {
       grid-column: 1 / -1;
@@ -467,5 +493,9 @@
 
   .typeForm {
     grid-template-columns: 1fr;
+  }
+
+  .typeEditTextarea {
+    min-width: 100%;
   }
 }

@@ -44,6 +44,7 @@ export type Link = {
 export type RecipeType = {
   id: string;
   name: string;
+  description?: string;
   color: string;
 };
 

@@ -324,6 +324,8 @@
   "addRecipeTypeTitle": "Dodaj novi tip recepta",
   "recipeTypeNameLabel": "Naziv tipa",
   "recipeTypeNamePlaceholder": "npr. supe",
+  "recipeTypeDescriptionLabel": "Opis tipa",
+  "recipeTypeDescriptionPlaceholder": "Opcioni kratak opis ovog tipa recepta",
   "recipeTypeColorLabel": "Boja tipa",
   "addRecipeTypeButton": "Dodaj tip recepta",
   "cannotCreateRecipeType": "Tip recepta nije moguće kreirati.",

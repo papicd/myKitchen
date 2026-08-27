@@ -54,6 +54,7 @@ export default function AddRecipePage() {
   const [recipeTypes, setRecipeTypes] = useState<RecipeType[]>([]);
   const [selectedTypeIds, setSelectedTypeIds] = useState<string[]>([]);
   const [newTypeName, setNewTypeName] = useState("");
+  const [newTypeDescription, setNewTypeDescription] = useState("");
   const [newTypeColor, setNewTypeColor] = useState("#22C55E");
   const [stepsValue, setStepsValue] = useState("");
   const stepsRef = useRef<HTMLTextAreaElement | null>(null);
@@ -283,6 +284,7 @@ export default function AddRecipePage() {
       const created = await createRecipeType(
         {
           name: trimmedTypeName,
+          ...(newTypeDescription.trim() ? { description: newTypeDescription.trim() } : {}),
           color: newTypeColor,
         },
         token,
@@ -291,6 +293,7 @@ export default function AddRecipePage() {
       setRecipeTypes((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
       setSelectedTypeIds((prev) => [...prev, created.id]);
       setNewTypeName("");
+      setNewTypeDescription("");
       setError("");
       showSuccess(t("recipeTypeCreated"));
     } catch (typeError) {
@@ -522,6 +525,17 @@ export default function AddRecipePage() {
                       type="color"
                       value={newTypeColor}
                       onChange={(event) => setNewTypeColor(event.target.value.toUpperCase())}
+                    />
+                  </div>
+                  <div className={styles.fieldFull}>
+                    <label className={styles.simpleLabel} htmlFor="newTypeDescription">{t("recipeTypeDescriptionLabel")}</label>
+                    <textarea
+                      className={styles.textarea}
+                      id="newTypeDescription"
+                      value={newTypeDescription}
+                      onChange={(event) => setNewTypeDescription(event.target.value)}
+                      placeholder={t("recipeTypeDescriptionPlaceholder")}
+                      rows={2}
                     />
                   </div>
                 </div>

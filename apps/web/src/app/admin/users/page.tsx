@@ -60,9 +60,11 @@ export default function AdminUsersPage() {
   const [typesError, setTypesError] = useState("");
   const [creatingType, setCreatingType] = useState(false);
   const [newTypeName, setNewTypeName] = useState("");
+  const [newTypeDescription, setNewTypeDescription] = useState("");
   const [newTypeColor, setNewTypeColor] = useState("#22C55E");
   const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const [editColor, setEditColor] = useState("#22C55E");
   const [savingTypeId, setSavingTypeId] = useState<string | null>(null);
   const [typeDeleteConfirm, setTypeDeleteConfirm] = useState<TypeDeleteConfirm | null>(null);
@@ -216,9 +218,17 @@ export default function AdminUsersPage() {
     setTypesError("");
 
     try {
-      const created = await createRecipeType({ name: newTypeName, color: newTypeColor }, token);
+      const created = await createRecipeType(
+        {
+          name: newTypeName,
+          ...(newTypeDescription.trim() ? { description: newTypeDescription.trim() } : {}),
+          color: newTypeColor,
+        },
+        token,
+      );
       setRecipeTypes((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
       setNewTypeName("");
+      setNewTypeDescription("");
       showSuccess(t("recipeTypeCreated"));
     } catch (err) {
       showApiError(err, t("cannotCreateRecipeType"));
@@ -230,11 +240,13 @@ export default function AdminUsersPage() {
   function startEditType(type: RecipeType) {
     setEditingTypeId(type.id);
     setEditName(type.name);
+    setEditDescription(type.description ?? "");
     setEditColor(type.color);
   }
 
   function cancelEditType() {
     setEditingTypeId(null);
+    setEditDescription("");
   }
 
   async function saveEditType(id: string) {
@@ -242,7 +254,15 @@ export default function AdminUsersPage() {
 
     setSavingTypeId(id);
     try {
-      const updated = await updateRecipeType(id, { name: editName, color: editColor }, token);
+      const updated = await updateRecipeType(
+        id,
+        {
+          name: editName,
+          ...(editDescription.trim() ? { description: editDescription.trim() } : {}),
+          color: editColor,
+        },
+        token,
+      );
       setRecipeTypes((prev) =>
         prev.map((t) => (t.id === updated.id ? updated : t)).sort((a, b) => a.name.localeCompare(b.name)),
       );
@@ -587,6 +607,15 @@ export default function AdminUsersPage() {
                 />
               </label>
               <label>
+                <span>{t("recipeTypeDescriptionLabel")}</span>
+                <textarea
+                  value={newTypeDescription}
+                  onChange={(event) => setNewTypeDescription(event.target.value)}
+                  placeholder={t("recipeTypeDescriptionPlaceholder")}
+                  rows={2}
+                />
+              </label>
+              <label>
                 <span>{t("recipeTypeColorLabel")}</span>
                 <input
                   type="color"
@@ -625,6 +654,13 @@ export default function AdminUsersPage() {
                             onChange={(e) => setEditName(e.target.value)}
                             className={styles.typeEditInput}
                           />
+                          <textarea
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            className={styles.typeEditTextarea}
+                            placeholder={t("recipeTypeDescriptionPlaceholder")}
+                            rows={2}
+                          />
                           <button
                             type="button"
                             className={styles.primary}
@@ -647,6 +683,7 @@ export default function AdminUsersPage() {
                           <span className={styles.typeSwatch} style={{ backgroundColor: type.color }} aria-hidden="true" />
                           <div className={styles.typeInfo}>
                             <p className={styles.typeName}>{type.name}</p>
+                            {type.description ? <p className={styles.typeDescription}>{type.description}</p> : null}
                             <p className={pageStyles.muted}>{type.color}</p>
                           </div>
                           <div className={styles.typeActions}>

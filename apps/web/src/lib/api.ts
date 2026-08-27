@@ -407,7 +407,7 @@ export function getRecipeTypes() {
 }
 
 export function createRecipeType(
-  body: { name: string; color: string },
+  body: { name: string; description?: string; color: string },
   token: string,
 ) {
   return request<RecipeType>('/recipes/types', {
@@ -424,7 +424,7 @@ export function createRecipeType(
 
 export function updateRecipeType(
   id: string,
-  body: { name: string; color: string },
+  body: { name: string; description?: string; color: string },
   token: string,
 ) {
   return request<RecipeType>(`/recipes/types/${id}`, {

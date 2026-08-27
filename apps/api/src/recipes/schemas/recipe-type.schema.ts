@@ -8,6 +8,9 @@ export class RecipeType {
   @Prop({ required: true, trim: true, unique: true })
   name: string;
 
+  @Prop({ trim: true, default: '', maxlength: 500 })
+  description: string;
+
   @Prop({ required: true, trim: true, minlength: 4, maxlength: 7 })
   color: string;
 }

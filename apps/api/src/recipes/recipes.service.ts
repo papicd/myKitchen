@@ -31,6 +31,7 @@ export type CreateRecipeInput = {
 
 export type CreateRecipeTypeInput = {
   name?: string;
+  description?: string;
   color?: string;
 };
 
@@ -53,6 +54,7 @@ export type BrowseRecipesInput = {
 export type RecipeTypeOutput = {
   id: string;
   name: string;
+  description: string;
   color: string;
 };
 
@@ -335,6 +337,7 @@ export class RecipesService implements OnApplicationBootstrap {
 
   async createType(input: CreateRecipeTypeInput) {
     const name = (input.name ?? '').trim();
+    const description = this.normalizeOptionalText(input.description);
     const color = this.normalizeColor(input.color ?? '');
 
     if (!name) {
@@ -349,7 +352,7 @@ export class RecipesService implements OnApplicationBootstrap {
       throw new BadRequestException('Tip recepta sa ovim nazivom vec postoji');
     }
 
-    const created = await this.recipeTypeModel.create({ name, color });
+    const created = await this.recipeTypeModel.create({ name, description, color });
     const output = this.toRecipeType(created);
     this.recipeTypeLookup.set(output.id, output);
     return output;
@@ -357,6 +360,7 @@ export class RecipesService implements OnApplicationBootstrap {
 
   async updateType(id: string, input: CreateRecipeTypeInput) {
     const name = (input.name ?? '').trim();
+    const description = this.normalizeOptionalText(input.description);
     const color = this.normalizeColor(input.color ?? '');
 
     if (!name) {
@@ -374,7 +378,7 @@ export class RecipesService implements OnApplicationBootstrap {
 
     const updated = await this.recipeTypeModel.findByIdAndUpdate(
       id,
-      { name, color },
+      { name, description, color },
       { new: true },
     );
 
@@ -1115,18 +1119,20 @@ export class RecipesService implements OnApplicationBootstrap {
     return {
       id: String(type._id),
       name: type.name,
+      description: type.description ?? '',
       color: type.color,
     };
   }
 
   private async refreshRecipeTypeLookup() {
-    const types = await this.recipeTypeModel.find({}, { _id: 1, name: 1, color: 1 }).lean();
+    const types = await this.recipeTypeModel.find({}, { _id: 1, name: 1, description: 1, color: 1 }).lean();
     this.recipeTypeLookup.clear();
 
     for (const type of types) {
       const mapped = {
         id: String(type._id),
         name: type.name,
+        description: type.description ?? '',
         color: type.color,
       };
       this.recipeTypeLookup.set(mapped.id, mapped);
@@ -1429,7 +1435,13 @@ export class RecipesService implements OnApplicationBootstrap {
       const entry = recipe.typeIds[index];
 
       if (entry && typeof entry === 'object') {
-        const record = entry as { _id?: unknown; id?: unknown; name?: unknown; color?: unknown };
+        const record = entry as {
+          _id?: unknown;
+          id?: unknown;
+          name?: unknown;
+          description?: unknown;
+          color?: unknown;
+        };
 
         if (typeof record.name === 'string' && typeof record.color === 'string') {
           const resolvedId =
@@ -1444,6 +1456,7 @@ export class RecipesService implements OnApplicationBootstrap {
             collected.push({
               id: resolvedId,
               name: record.name,
+              description: typeof record.description === 'string' ? record.description : '',
               color: record.color,
             });
           }
