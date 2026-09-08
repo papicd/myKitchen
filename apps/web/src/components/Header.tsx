@@ -106,6 +106,7 @@ export function Header() {
             <Link href="/recipes" onClick={close}>{t("recipes")}</Link>
             {isLoggedIn ? <Link href="/my-recipes" onClick={close}>{t("myRecipes")}</Link> : null}
             {isLoggedIn ? <Link href="/collections" onClick={close}>{t("collections")}</Link> : null}
+            {isLoggedIn ? <Link href="/meal-planner" onClick={close}>{t("mealPlanner")}</Link> : null}
             {isLoggedIn ? <Link href="/find" onClick={close}>{t("findByIngredients")}</Link> : null}
             {isLoggedIn ? <Link href="/add-recipe" onClick={close}>{t("addRecipe")}</Link> : null}
             <Link href="/contact" onClick={close}>{t("contact")}</Link>
