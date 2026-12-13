@@ -176,6 +176,15 @@ export function Sidebar() {
           },
         ]
       : []),
+    ...(isLoggedIn && user?.isAdmin
+      ? [
+          {
+            id: "admin",
+            title: t("navAdmin"),
+            items: [{ href: "/admin/users", label: t("adminPanel"), icon: "shield" as const }],
+          },
+        ]
+      : []),
     {
       id: "more",
       title: t("navMore"),

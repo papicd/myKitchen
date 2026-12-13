@@ -6,7 +6,7 @@ type Props = {
   maxVisible?: number;
 };
 
-function getTextColor(hex: string) {
+export function getTextColor(hex: string) {
   const normalized = hex.replace("#", "");
   const full = normalized.length === 3
     ? normalized
