@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "../../../components/Avatar";
+import { Icon } from "../../../components/Icon";
 import { PageSpinner } from "../../../components/PageSpinner";
 import { RecipeTypeBadges } from "../../../components/RecipeTypeBadges";
 import { StarRating } from "../../../components/StarRating";
@@ -105,34 +106,34 @@ export default function UserProfilePage() {
     <main className={styles.page}>
       {error ? <p className={styles.error}>{error}</p> : null}
       {profile ? (
-        <header className={styles.pageHeader}>
-          <div className={styles.profileHeroCard}>
-            <Avatar
-              name={profile.username}
-              avatarUrl={profile.avatarUrl}
-              className={styles.profileAvatar}
-            />
-            <div>
-              <h1>@{profile.username}</h1>
-              <p>
-                {profile.firstName} {profile.lastName}
-              </p>
-              <p className={styles.smallMuted}>
-                {profile.recipeCount} {t("recipeCount")} · {profile.followersCount ?? 0} {t("followers")}
-              </p>
-            </div>
+        <header className={styles.profileHeroCard}>
+          <Avatar
+            name={profile.username}
+            avatarUrl={profile.avatarUrl}
+            className={styles.profileAvatar}
+          />
+          <div className={styles.profileHeroBody}>
+            <h1>@{profile.username}</h1>
+            <p>
+              {profile.firstName} {profile.lastName}
+            </p>
+            <p className={styles.smallMuted}>
+              {profile.recipeCount} {t("recipeCount")} · {profile.followersCount ?? 0} {t("followers")}
+            </p>
           </div>
           {isLoggedIn && !isOwnProfile ? (
-            <div className={styles.actions}>
+            <div className={styles.profileHeroActions}>
               <button className={styles.button} type="button" onClick={handleFollow} disabled={followBusy}>
+                <Icon name={profile.isFollowing ? "check" : "userPlus"} size={18} />
                 {followBusy
                   ? t("saving")
                   : profile.isFollowing
                     ? t("unfollowAuthor")
                     : t("followAuthor")}
               </button>
-              <Link className={styles.button} href={`/chat/${profile.id}`}>
-                💬 {t("sendMessage")}
+              <Link className={styles.secondaryBtn} href={`/chat/${profile.id}`}>
+                <Icon name="message" size={18} />
+                {t("sendMessage")}
               </Link>
             </div>
           ) : null}

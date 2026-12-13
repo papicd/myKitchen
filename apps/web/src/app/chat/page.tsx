@@ -93,7 +93,7 @@ export default function ChatPage() {
                   <div className={styles.conversationBody}>
                     <p className={styles.conversationName}>
                       {conv.user.firstName} {conv.user.lastName}
-                      <span style={{ fontWeight: 500, color: "var(--muted)", marginLeft: 6, fontSize: 13 }}>
+                      <span className={styles.conversationUsername}>
                         @{conv.user.username}
                       </span>
                     </p>

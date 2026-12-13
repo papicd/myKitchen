@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "../lib/useTranslation";
+import { Icon } from "./Icon";
 import styles from "./ConfirmDialog.module.scss";
 
 type Props = {
@@ -24,12 +25,25 @@ export function ConfirmDialog({
 
   return (
     <div className={styles.overlay} onClick={onCancel}>
-      <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={styles.dialog}
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        aria-describedby="confirm-dialog-description"
+      >
         <div className={styles.header}>
-          <div className={styles.icon}>⚠️</div>
-          <h2 className={styles.title}>{title}</h2>
+          <div className={styles.icon} aria-hidden="true">
+            <Icon name="alertTriangle" size={28} />
+          </div>
+          <h2 id="confirm-dialog-title" className={styles.title}>
+            {title}
+          </h2>
         </div>
-        <p className={styles.description}>{description}</p>
+        <p id="confirm-dialog-description" className={styles.description}>
+          {description}
+        </p>
         <div className={styles.actions}>
           <button
             className={styles.cancel}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { PageSpinner } from "@/components/PageSpinner";
 import { RecipeTypeBadges } from "@/components/RecipeTypeBadges";
 import { RecipeTypeMultiSelect } from "@/components/RecipeTypeMultiSelect";
@@ -432,7 +433,7 @@ export default function RecipesPage() {
                     }
                   >
                     <span>{getSelectedCollectionName(recipe.id)}</span>
-                    <span aria-hidden="true">▾</span>
+                    <Icon name="chevronDown" size={16} />
                   </button>
                   {openCollectionPickerRecipeId === recipe.id ? (
                     <div className={styles.collectionPickerMenu}>

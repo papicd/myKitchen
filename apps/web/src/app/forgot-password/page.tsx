@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { Icon } from "../../components/Icon";
 import { forgotPassword } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useTranslation } from "../../lib/useTranslation";
@@ -35,32 +36,35 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
+      <div className={styles.authShell}>
+        <section className={styles.authCard}>
+          <span className={styles.authIcon}>
+            <Icon name="mail" size={26} />
+          </span>
           <h1>{t("forgotPasswordTitle")}</h1>
-          <p>{t("forgotPasswordDescription")}</p>
-        </div>
-      </header>
+          <p className={styles.authLead}>{t("forgotPasswordDescription")}</p>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor="email">{t("email")}</label>
-          <input id="email" name="email" required type="email" />
-        </div>
-        {devResetLink ? (
-          <p className={styles.muted}>
-            {t("devResetLinkLabel")} <a href={devResetLink}>{t("openResetLink")}</a>
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.field}>
+              <label htmlFor="email">{t("email")}</label>
+              <input id="email" name="email" required type="email" autoComplete="email" />
+            </div>
+            {devResetLink ? (
+              <p className={styles.success}>
+                {t("devResetLinkLabel")} <a href={devResetLink}>{t("openResetLink")}</a>
+              </p>
+            ) : null}
+
+            <button className={styles.button} disabled={isSubmitting}>
+              {isSubmitting ? t("sending") : t("sendResetLink")}
+            </button>
+          </form>
+
+          <p className={styles.authFooter}>
+            <Link href="/login">{t("backToLogin")}</Link>
           </p>
-        ) : null}
-
-        <button className={styles.button} disabled={isSubmitting}>
-          {isSubmitting ? t("sending") : t("sendResetLink")}
-        </button>
-      </form>
-
-      <p className={styles.muted}>
-        <Link href="/login">{t("backToLogin")}</Link>
-      </p>
+        </section>
+      </div>
     </main>
   );
 }

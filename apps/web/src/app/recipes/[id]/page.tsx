@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Icon } from "@/components/Icon";
 import { PageSpinner } from "@/components/PageSpinner";
 import { RecipeTypeBadges } from "@/components/RecipeTypeBadges";
 import { StarRating } from "@/components/StarRating";
@@ -311,7 +312,7 @@ export default function RecipeDetailsPage() {
                           disabled={addingToCollection}
                         >
                           <span>{selectedCollectionName}</span>
-                          <span aria-hidden="true">v</span>
+                          <Icon name="chevronDown" size={16} />
                         </button>
                         {openCollectionPicker ? (
                           <div className={styles.collectionPickerMenu}>

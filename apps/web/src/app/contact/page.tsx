@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { useAuth } from "@/lib/auth";
 import { useTranslation } from "@/lib/useTranslation";
 import styles from "../page.module.scss";
@@ -53,35 +54,41 @@ export default function ContactPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
+      <div className={styles.authShell}>
+        <section className={`${styles.authCard} ${styles.authCardWide}`}>
+          <span className={styles.authIcon}>
+            <Icon name="message" size={26} />
+          </span>
           <h1>{t("contactTitle")}</h1>
-          <p>{t("contactDescription")}</p>
-        </div>
-      </header>
+          <p className={styles.authLead}>{t("contactDescription")}</p>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor="name">{t("contactName")}</label>
-          <input id="name" name="name" required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="email">{t("contactEmail")}</label>
-          <input id="email" name="email" type="email" required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="subject">{t("contactSubject")}</label>
-          <input id="subject" name="subject" required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="message">{t("contactMessage")}</label>
-          <textarea id="message" name="message" required rows={6} />
-        </div>
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.fieldRow}>
+              <div className={styles.field}>
+                <label htmlFor="name">{t("contactName")}</label>
+                <input id="name" name="name" required autoComplete="name" />
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="email">{t("contactEmail")}</label>
+                <input id="email" name="email" type="email" required autoComplete="email" />
+              </div>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="subject">{t("contactSubject")}</label>
+              <input id="subject" name="subject" required />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="message">{t("contactMessage")}</label>
+              <textarea id="message" name="message" required rows={6} />
+            </div>
 
-        <button className={styles.button} type="submit" disabled={sending}>
-          {sending ? t("sending") : t("sendMail")}
-        </button>
-      </form>
+            <button className={styles.button} type="submit" disabled={sending}>
+              <Icon name="send" size={18} />
+              {sending ? t("sending") : t("sendMail")}
+            </button>
+          </form>
+        </section>
+      </div>
     </main>
   );
 }

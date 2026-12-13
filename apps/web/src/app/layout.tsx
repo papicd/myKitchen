@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.scss";
-import { Header } from "../components/Header";
+import { Sidebar } from "../components/Sidebar";
 import { AuthProvider } from "../lib/auth";
 import sr from "../translations/sr.json";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -26,11 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="sr">
-      <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="sr" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body suppressHydrationWarning>
         <AuthProvider>
-          <Header />
-          {children}
+          <div className="app-shell">
+            <Sidebar />
+            <div className="app-content">{children}</div>
+          </div>
         </AuthProvider>
       </body>
     </html>

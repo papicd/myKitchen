@@ -3,6 +3,7 @@
 import { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Icon } from "../../components/Icon";
 import { login } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useTranslation } from "../../lib/useTranslation";
@@ -33,31 +34,40 @@ export default function LoginPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
+      <div className={styles.authShell}>
+        <section className={styles.authCard}>
+          <span className={styles.authIcon}>
+            <Icon name="login" size={26} />
+          </span>
           <h1>{t("loginTitle")}</h1>
-          <p>{t("loginDescription")}</p>
-        </div>
-      </header>
+          <p className={styles.authLead}>{t("loginDescription")}</p>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor="email">{t("email")}</label>
-          <input id="email" name="email" required type="email" />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="password">{t("password")}</label>
-          <input id="password" name="password" required type="password" />
-        </div>
-        <p className={styles.muted}>
-          <Link href="/forgot-password">{t("forgotPasswordLink")}</Link>
-        </p>
-        <button className={styles.button}>{t("loginButton")}</button>
-      </form>
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.field}>
+              <label htmlFor="email">{t("email")}</label>
+              <input id="email" name="email" required type="email" autoComplete="email" />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="password">{t("password")}</label>
+              <input
+                id="password"
+                name="password"
+                required
+                type="password"
+                autoComplete="current-password"
+              />
+            </div>
+            <p className={styles.authLinkRow}>
+              <Link href="/forgot-password">{t("forgotPasswordLink")}</Link>
+            </p>
+            <button className={styles.button}>{t("loginButton")}</button>
+          </form>
 
-      <p className={styles.muted}>
-        {t("noAccount")} <Link href="/signup">{t("registerNow")}</Link>
-      </p>
+          <p className={styles.authFooter}>
+            {t("noAccount")} <Link href="/signup">{t("registerNow")}</Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

@@ -1,113 +1,48 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--overlay-dark-45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  animation: fadeIn 0.15s ease;
-}
+@use "../app/styles/mixins" as *;
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.overlay {
+  @include dialog-overlay;
 }
 
 .dialog {
-  width: 100%;
-  max-width: 440px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow-elev-md);
-  animation: slideUp 0.18s ease;
-  overflow: hidden;
-}
-
-@keyframes slideUp {
-  from { transform: translateY(12px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  @include dialog-panel(420px);
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 22px 24px 0;
+  display: grid;
+  justify-items: center;
 }
 
 .icon {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--danger-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
+  @include dialog-icon(var(--danger-soft), var(--danger));
 }
 
 .title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--foreground);
+  @include dialog-title;
 }
 
 .description {
-  margin: 12px 24px 0;
-  color: var(--muted);
-  line-height: 1.6;
-  font-size: 15px;
+  @include dialog-description;
 }
 
 .actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  padding: 20px 24px 22px;
+  @include dialog-actions;
 }
 
 .cancel {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--foreground);
-  font-weight: 700;
-  font: inherit;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--surface-hover-soft);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  @include button-secondary;
 }
 
 .confirm {
-  min-height: 40px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--danger);
-  color: var(--white);
-  font-weight: 800;
-  font: inherit;
-  cursor: pointer;
+  @include button-danger;
+}
 
-  &:hover:not(:disabled) {
-    background: var(--danger-hover);
+@media (max-width: 420px) {
+  .dialog {
+    padding: 24px 20px 20px;
   }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  .actions {
+    flex-direction: column-reverse;
   }
 }

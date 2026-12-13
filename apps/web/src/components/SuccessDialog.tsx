@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "../lib/useTranslation";
+import { Icon } from "./Icon";
 import styles from "./SuccessDialog.module.scss";
 
 type Props = {
@@ -20,11 +21,21 @@ export function SuccessDialog({
 
   return (
     <div className={styles.overlay} onClick={onAction}>
-      <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={styles.dialog}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="success-dialog-title"
+      >
         <div className={styles.header}>
-          <div className={styles.icon}>✓</div>
+          <div className={styles.icon} aria-hidden="true">
+            <Icon name="checkCircle" size={30} />
+          </div>
           <div>
-            <h2 className={styles.title}>{title}</h2>
+            <h2 id="success-dialog-title" className={styles.title}>
+              {title}
+            </h2>
             {description && <p className={styles.description}>{description}</p>}
           </div>
         </div>

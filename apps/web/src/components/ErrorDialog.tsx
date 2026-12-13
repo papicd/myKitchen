@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "../lib/useTranslation";
+import { Icon } from "./Icon";
 import styles from "./ErrorDialog.module.scss";
 
 type Props = {
@@ -25,7 +26,7 @@ export function ErrorDialog({ title, description, actionLabel, onAction }: Props
       >
         <div className={styles.header}>
           <div className={styles.icon} aria-hidden="true">
-            !
+            <Icon name="alertCircle" size={28} />
           </div>
           <div>
             <h2 id="error-dialog-title" className={styles.title}>

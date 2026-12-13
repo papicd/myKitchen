@@ -1,32 +1,86 @@
+@use "../../styles/mixins" as *;
+
+/* ---------------------------------------------------------------------------
+ * Tabs
+ * ------------------------------------------------------------------------- */
+
 .tabs {
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
 }
 
 .tabBtn {
-  min-height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0 14px;
-  background: var(--panel);
-  color: var(--foreground);
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
   font: inherit;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:hover {
+    color: var(--foreground);
+  }
 }
 
 .tabBtnActive {
-  border-color: var(--primary);
+  background: var(--white);
   color: var(--primary);
-  background: var(--accent-soft);
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    color: var(--primary);
+  }
 }
 
 .tabPanel {
-  margin-top: 18px;
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  margin-top: 24px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+
+.primary {
+  @include button-primary;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.secondary {
+  @include button-secondary;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.danger {
+  @include button-danger-outline;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Users
+ * ------------------------------------------------------------------------- */
 
 .searchBar {
   display: grid;
@@ -34,9 +88,11 @@
 }
 
 .searchLabel {
-  font-size: 13px;
-  font-weight: 800;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .searchActions {
@@ -45,338 +101,400 @@
   gap: 10px;
 
   input {
+    @include input-base;
     min-height: 42px;
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0 12px;
-    background: var(--input);
-    color: var(--foreground);
-    font: inherit;
   }
 }
 
 .list {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .userRow {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 14px;
   align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  box-shadow: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
 .userInfo {
+  min-width: 0;
   display: grid;
   gap: 6px;
 }
 
 .userName {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  border-radius: 999px;
-  padding: 0 10px;
-  background: var(--surface-subtle);
-  color: var(--chip-text);
+  @include chip;
+  min-height: 24px;
   font-size: 12px;
-  font-weight: 800;
 }
 
 .recommended {
-  background: var(--accent-soft);
-  color: var(--primary);
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm-text);
 }
 
 .selfNote {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .actions {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .pagination {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
 }
 
 .pageInfo {
-  font-size: 14px;
-  font-weight: 700;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
 }
+
+/* ---------------------------------------------------------------------------
+ * Recipe types
+ * ------------------------------------------------------------------------- */
 
 .typeForm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 1.2fr) 160px auto;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 1.2fr) 140px auto;
   align-items: end;
+  gap: 12px;
+  padding: 18px;
+  border: 1px dashed var(--primary-alpha-30);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-primary-soft);
 
   label {
     display: grid;
-    gap: 6px;
+    gap: 7px;
 
     span {
-      font-size: 13px;
-      font-weight: 800;
       color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
   }
 
-  input,
-  textarea {
-    min-height: 42px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--input);
-    color: var(--foreground);
-    font: inherit;
-    padding: 0 12px;
+  input {
+    @include input-base;
+    min-height: 44px;
   }
 
   textarea {
-    min-height: 72px;
-    padding: 10px 12px;
-    resize: vertical;
+    @include textarea-base;
+    min-height: 44px;
+    padding: 10px 14px;
   }
 
   input[type="color"] {
     padding: 4px;
+    cursor: pointer;
   }
 }
 
 .typesList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 10px;
 }
 
 .typeRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: var(--panel-soft);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.typeSwatch {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px var(--ink-alpha-14),
+    0 2px 6px -2px var(--ink-alpha-28);
 }
 
 .typeInfo {
   flex: 1;
   min-width: 0;
+
+  > p:last-child {
+    margin-top: 2px;
+    font-family: var(--font-family-mono);
+    font-size: 12px;
+  }
+}
+
+.typeName {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.typeDescription {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .typeActions {
-  display: flex;
-  gap: 8px;
   flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+
+  button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
 }
 
 .typeEditRow {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 1;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .typeColorPicker {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input);
   cursor: pointer;
-  flex-shrink: 0;
 }
 
 .typeEditInput {
+  @include input-base;
   flex: 1;
+  width: auto;
   min-width: 100px;
-  min-height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0 12px;
-  background: var(--input);
-  color: var(--foreground);
-  font: inherit;
 }
 
 .typeEditTextarea {
+  @include textarea-base;
   flex: 1 1 220px;
+  width: auto;
   min-height: 72px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: var(--input);
-  color: var(--foreground);
-  font: inherit;
-  resize: vertical;
 }
 
-.danger {
-  min-height: 42px;
-  border: 1px solid var(--danger);
-  border-radius: 8px;
-  padding: 0 14px;
-  background: transparent;
-  color: var(--danger);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-
-  &:hover {
-    background: var(--danger);
-    color: var(--white);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-// ── Stats grid ─────────────────────────────────────────────────────
+/* ---------------------------------------------------------------------------
+ * Stats
+ * ------------------------------------------------------------------------- */
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
 }
 
 .statCard {
-  padding: 20px 18px;
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  background: var(--panel-soft);
+  position: relative;
   display: grid;
   gap: 4px;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -36px;
+    right: -36px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--primary-alpha-14), transparent 70%);
+  }
+
+  &:nth-child(2)::after {
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.14), transparent 70%);
+  }
+
+  &:nth-child(3)::after {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+  }
+
+  &:nth-child(4)::after {
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.16), transparent 70%);
+  }
 }
 
 .statValue {
   margin: 0;
-  font-size: 36px;
-  font-weight: 900;
+  color: var(--foreground);
+  font-size: 34px;
+  font-weight: 800;
   line-height: 1.1;
-  color: var(--primary);
+  letter-spacing: -0.03em;
 }
 
 .statLabel {
   margin: 0;
-  font-size: 13px;
-  font-weight: 800;
   color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .statDelta {
-  margin: 4px 0 0;
+  width: fit-content;
+  margin: 8px 0 0;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-success-soft);
+  color: var(--success);
   font-size: 12px;
   font-weight: 700;
-  color: var(--success, #22C55E);
 }
+
+/* ---------------------------------------------------------------------------
+ * Audit log
+ * ------------------------------------------------------------------------- */
 
 .auditPreviewSection {
   display: grid;
   gap: 12px;
+  margin-top: 8px;
 }
 
 .auditPreviewHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
 
   h2 {
     margin: 0;
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 750;
   }
 }
 
-// ── Audit log table ────────────────────────────────────────────────
-
 .auditTable {
   display: grid;
-  gap: 2px;
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
   overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
 }
 
-.auditHeader {
-  display: grid;
-  grid-template-columns: 180px 140px 1fr 1fr;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--surface-subtle);
-  font-size: 12px;
-  font-weight: 900;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
+.auditHeader,
 .auditRow {
   display: grid;
   grid-template-columns: 180px 140px 1fr 1fr;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--panel);
-  border-top: 1px solid var(--border-soft);
-  font-size: 14px;
   align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.auditHeader {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.auditRow {
+  border-top: 1px solid var(--border-soft);
+  background: var(--white);
+  font-size: 14px;
+  transition: background var(--transition-fast);
 
   &:hover {
-    background: var(--surface-subtle);
+    background: var(--panel-soft);
   }
 }
 
 .auditTime {
-  font-size: 12px;
   color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .auditAdminName {
-  font-weight: 700;
   color: var(--primary);
+  font-weight: 650;
 }
 
 .auditActionCell {
-  font-weight: 700;
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .typeForm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    button {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 @media (max-width: 900px) {
-  .auditHeader {
-    grid-template-columns: 1fr 1fr;
-  }
-
+  .auditHeader,
   .auditRow {
     grid-template-columns: 1fr 1fr;
   }
@@ -386,6 +504,41 @@
   .auditRow span:nth-child(3),
   .auditRow span:nth-child(4) {
     display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .tabs {
+    width: 100%;
+
+    .tabBtn {
+      flex: 1 1 auto;
+    }
+  }
+
+  .userRow {
+    grid-template-columns: 1fr;
+  }
+
+  .actions,
+  .pagination {
+    justify-content: stretch;
+  }
+
+  .actions button,
+  .pagination button,
+  .searchActions button,
+  .typeForm button {
+    width: 100%;
+  }
+
+  .searchActions,
+  .typeForm {
+    grid-template-columns: 1fr;
+  }
+
+  .typeEditTextarea {
+    min-width: 100%;
   }
 }
 
@@ -404,98 +557,15 @@
     display: none;
   }
 
-  .typeActions {
-    flex-direction: column;
+  .typeRow {
+    flex-wrap: wrap;
   }
-}
 
-.typeSwatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--ink-alpha-14);
-  flex-shrink: 0;
-}
-
-.typeName {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--foreground);
-}
-
-.typeDescription {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.35;
-}
-
-.secondary {
-  min-height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0 14px;
-  background: var(--panel);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.primary {
-  min-height: 42px;
-  border: 0;
-  border-radius: 8px;
-  padding: 0 14px;
-  background: var(--primary);
-  color: var(--white);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.secondary:disabled,
-.primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@media (max-width: 980px) {
-  .typeForm {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .typeActions {
+    width: 100%;
 
     button {
-      grid-column: 1 / -1;
+      flex: 1;
     }
-  }
-}
-
-@media (max-width: 700px) {
-  .userRow {
-    grid-template-columns: 1fr;
-  }
-
-  .actions,
-  .pagination {
-    justify-content: stretch;
-  }
-
-  .actions button,
-  .pagination button,
-  .searchActions button,
-  .typeForm button {
-    width: 100%;
-  }
-
-  .searchActions {
-    grid-template-columns: 1fr;
-  }
-
-  .typeForm {
-    grid-template-columns: 1fr;
-  }
-
-  .typeEditTextarea {
-    min-width: 100%;
   }
 }

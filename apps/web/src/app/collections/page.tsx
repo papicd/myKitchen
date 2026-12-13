@@ -145,7 +145,7 @@ export default function CollectionsPage() {
         </div>
       </header>
 
-      <section className={styles.card}>
+      <section>
         {error ? <p className={styles.error}>{error}</p> : null}
         {loading ? <PageSpinner label={t("loadingMyRecipes")} /> : null}
 

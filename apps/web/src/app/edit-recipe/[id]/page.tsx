@@ -364,7 +364,7 @@ export default function EditRecipePage() {
           </div>
         </header>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={`${styles.form} ${styles.formCard}`} onSubmit={handleSubmit}>
           <div className={styles.field}>
             <label htmlFor="title">{t('recipeNameLabel')}</label>
             <input id="title" name="title" defaultValue={recipe.title} required />

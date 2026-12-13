@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { PageSpinner } from "@/components/PageSpinner";
 import { RecipeTypeBadges } from "@/components/RecipeTypeBadges";
 import {
@@ -191,7 +192,7 @@ export default function FindPage() {
         </div>
       </header>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form className={`${styles.form} ${styles.searchPanel}`} onSubmit={handleSubmit}>
         <div className={styles.field}>
           <label htmlFor="groceries">{t("ingredientsFieldLabel")}</label>
           <input
@@ -239,6 +240,7 @@ export default function FindPage() {
           </div>
         </div>
         <button className={styles.button} disabled={isSearching}>
+          <Icon name="search" size={18} />
           {isSearching ? t("loading") : t("searchButton")}
         </button>
       </form>
@@ -289,7 +291,7 @@ export default function FindPage() {
                     }
                   >
                     <span>{getSelectedCollectionName(recipe.id)}</span>
-                    <span aria-hidden="true">▾</span>
+                    <Icon name="chevronDown" size={16} />
                   </button>
                   {openCollectionPickerRecipeId === recipe.id ? (
                     <div className={styles.collectionPickerMenu}>

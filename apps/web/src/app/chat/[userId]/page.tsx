@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../../../components/Avatar";
+import { Icon } from "../../../components/Icon";
 import { PageSpinner } from "../../../components/PageSpinner";
 import { getChatConversation, sendChatMessage } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
@@ -146,15 +147,10 @@ export default function ConversationPage() {
 
   return (
     <main className={pageStyles.page}>
-      <header className={pageStyles.pageHeader}>
-        <div>
-          <h1>
-            <Link href="/chat" style={{ color: "var(--muted)", fontWeight: 700, fontSize: 20, textDecoration: "none" }}>
-              ← {t("chatTitle")}
-            </Link>
-          </h1>
-        </div>
-      </header>
+      <Link href="/chat" className={styles.backLink}>
+        <Icon name="arrowLeft" size={18} />
+        {t("backToChat")}
+      </Link>
 
       {loading ? (
         <PageSpinner label={t("loadingMessages")} />
@@ -169,7 +165,8 @@ export default function ConversationPage() {
                 </strong>
                 <span>@{otherUser.username}</span>
               </div>
-              <Link href={`/profile/${otherUser.id}`} className={pageStyles.button} style={{ fontSize: 13, minHeight: 36 }}>
+              <Link href={`/profile/${otherUser.id}`} className={styles.profileButton}>
+                <Icon name="user" size={16} />
                 {t("viewUserProfile")}
               </Link>
             </div>
@@ -219,6 +216,7 @@ export default function ConversationPage() {
               onClick={handleSend}
               disabled={sending || !text.trim()}
             >
+              <Icon name="send" size={18} />
               {sending ? "…" : t("sendMessage")}
             </button>
           </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "../../components/Avatar";
+import { Icon } from "../../components/Icon";
 import { PageSpinner } from "../../components/PageSpinner";
 import { RecipeTypeBadges } from "../../components/RecipeTypeBadges";
 import { StarRating } from "../../components/StarRating";
@@ -255,7 +256,7 @@ export default function MyRecipesPage() {
                         }
                       >
                         <span>{getSelectedCollectionName(recipe.id)}</span>
-                        <span aria-hidden="true">▾</span>
+                        <Icon name="chevronDown" size={16} />
                       </button>
                       {openCollectionPickerRecipeId === recipe.id ? (
                         <div className={styles.collectionPickerMenu}>

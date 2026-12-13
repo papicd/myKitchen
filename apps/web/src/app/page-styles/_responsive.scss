@@ -1,139 +1,127 @@
-@media (max-width: 1120px) {
-  .page {
-    width: min(1000px, 100%);
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .quickGrid,
-  .featureGrid,
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+@media (max-width: 1180px) {
   .recipesFiltersGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-@media (max-width: 860px) {
-  .homeHero {
+  .profileOverview {
     grid-template-columns: 1fr;
   }
 
-  .profileOverview,
+  .profileStats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding-inline: 24px;
+    padding-bottom: 64px;
+  }
+
   .profileSettingsGrid {
     grid-template-columns: 1fr;
   }
 
-  .showcaseAside,
-  .quickGrid,
-  .featureGrid,
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
+  .profileStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .pageHeader {
-    align-items: start;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
 
-    h1 {
-      font-size: 32px;
+@media (max-width: 640px) {
+  .page {
+    padding-inline: 16px;
+    padding-bottom: 48px;
+  }
+
+  .pageHeader {
+    margin-bottom: 20px;
+
+    p {
+      font-size: 15px;
     }
   }
 
-  .recipesFiltersGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
-  .cardFooter {
-    flex-direction: column;
-    align-items: stretch;
+  .card,
+  .featureGrid article,
+  .formCard,
+  .searchPanel {
+    padding: 20px;
+    border-radius: var(--radius-lg);
   }
 
-  .authorLink {
-    justify-content: flex-start;
-  }
-
-  .cardActions,
-  .saveBtn,
-  .secondaryBtn,
-  .button {
-    width: 100%;
-  }
-}
-
-@media (max-width: 540px) {
-  .page {
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-bottom: 32px;
-  }
-
-  .homeHeroContent,
-  .homeHeroVisual,
-  .homeFeatureCard,
-  .quickCard {
-    border-radius: 22px;
-  }
-
-  .homeHeroContent {
-    padding: 22px;
-  }
-
-  .homeLead {
-    font-size: 16px;
-  }
-
-  .heroStats,
-  .showcaseAside,
-  .quickGrid,
   .featureGrid,
-  .grid {
+  .grid,
+  .recipesFiltersGrid,
+  .fieldRow {
     grid-template-columns: 1fr;
   }
 
-  .recipesFiltersGrid {
-    grid-template-columns: 1fr;
+  .recipesFilters {
+    padding: 18px;
   }
 
-  .checkboxField {
+  .recipesFiltersFooter {
+    > * {
+      flex: 1 1 auto;
+    }
+  }
+
+  .authShell {
+    min-height: 0;
     padding-top: 0;
   }
 
-  .hero {
-    min-height: 260px;
-
-    p {
-      font-size: 16px;
-    }
+  .authCard {
+    padding: 28px 22px 24px;
+    border-radius: var(--radius-xl);
   }
 
-  .details {
-    h1 {
-      font-size: 32px;
-    }
+  .profileHeroCard {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+
+  .profileFollowItem,
+  .collectionItem,
+  .notificationItem,
+  .collectionRecipeItem {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .form {
     max-width: 100%;
   }
 
+  .button,
+  .secondaryBtn {
+    width: 100%;
+  }
+
+  .tabRow {
+    width: 100%;
+
+    .tabBtn {
+      flex: 1 1 auto;
+    }
+  }
+
   .mediaGrid {
     grid-template-columns: 1fr;
   }
 
-  .detailsHeader {
-    flex-direction: column;
-
-    button,
-    a {
-      width: 100%;
-    }
+  .details h1 {
+    font-size: 30px;
   }
 
+  .detailsHeader,
   .detailsActions {
     width: 100%;
     flex-direction: column;
@@ -144,4 +132,3 @@
     }
   }
 }
-

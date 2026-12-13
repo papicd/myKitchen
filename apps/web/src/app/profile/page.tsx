@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { Avatar } from "../../components/Avatar";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Icon } from "../../components/Icon";
 import { PageSpinner } from "../../components/PageSpinner";
 import { RecipeTypeBadges } from "../../components/RecipeTypeBadges";
 import {
@@ -550,7 +551,7 @@ export default function ProfilePage() {
                       title={t("deleteRecipeButton")}
                       onClick={() => setDeleteId(recipe.id)}
                     >
-                      🗑
+                      <Icon name="trash" size={17} />
                     </button>
                   </div>
                 ))}

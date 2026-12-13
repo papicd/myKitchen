@@ -1,91 +1,53 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--overlay-dark-45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  animation: fadeIn 0.15s ease;
-}
+@use "../app/styles/mixins" as *;
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.overlay {
+  @include dialog-overlay;
 }
 
 .dialog {
-  width: 100%;
-  max-width: 440px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow-elev-md);
-  animation: slideUp 0.18s ease;
-  overflow: hidden;
-}
+  @include dialog-panel(420px);
 
-@keyframes slideUp {
-  from { transform: translateY(12px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 120px;
+    background: linear-gradient(180deg, var(--accent-mint-soft-2), transparent);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px;
-  background: var(--surface-subtle);
+  display: grid;
+  justify-items: center;
 }
 
 .icon {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--accent-success-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
+  @include dialog-icon(var(--accent-success-soft), var(--success));
 }
 
 .title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--primary);
+  @include dialog-title;
 }
 
 .description {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.body {
-  padding: 20px 24px;
+  @include dialog-description;
 }
 
 .actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  padding: 16px 24px 22px;
+  @include dialog-actions;
 }
 
 .button {
-  min-height: 40px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--primary);
-  color: var(--white);
-  font-weight: 800;
-  font: inherit;
-  cursor: pointer;
+  @include button-primary;
+}
 
-  &:hover {
-    background: var(--primary-hover);
+@media (max-width: 420px) {
+  .dialog {
+    padding: 24px 20px 20px;
   }
 }

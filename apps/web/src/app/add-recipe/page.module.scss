@@ -1,95 +1,113 @@
+@use "../styles/mixins" as *;
+
 .page {
-  width: min(1240px, 100%);
+  width: min(var(--content-max-width), 100%);
   margin: 0 auto;
-  padding: 0 24px 72px;
+  padding-inline: 32px;
+  padding-bottom: 80px;
 }
 
 .pageTitle {
-  margin: 0 0 32px;
-  font-size: clamp(30px, 4vw, 40px);
+  margin: 0 0 28px;
+  font-size: var(--fs-page-title);
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
+
+/* ---------------------------------------------------------------------------
+ * Signed-out card
+ * ------------------------------------------------------------------------- */
 
 .loginCard {
+  @include card-surface;
   max-width: 560px;
-  margin: 24px auto 0;
-  border: 1px solid var(--border-soft);
-  border-radius: 28px;
-  background: linear-gradient(180deg, var(--surface-glass-96), var(--white));
-  box-shadow: 0 24px 56px var(--ink-alpha-08);
-  padding: 32px;
-}
+  margin: 48px auto 0;
+  padding: 44px 36px 40px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
 
-.loginCard h1 {
-  margin: 0 0 12px;
-  font-size: clamp(30px, 4vw, 40px);
-}
+  &::before {
+    content: "";
+    width: 60px;
+    height: 60px;
+    display: block;
+    margin: 0 auto 20px;
+    border-radius: var(--radius-lg);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / 28px no-repeat,
+      var(--gradient-primary);
+    box-shadow: var(--shadow-primary);
+  }
 
-.loginCard p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
+  h1 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+  }
 }
 
 .loginActions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 24px;
+
+  a {
+    @include button-primary;
+  }
 }
+
+/* ---------------------------------------------------------------------------
+ * Optional hero (kept for compatibility)
+ * ------------------------------------------------------------------------- */
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
-  gap: 22px;
-  margin-top: 18px;
   align-items: stretch;
+  gap: 20px;
+  margin-bottom: 24px;
 }
 
 .heroPanel,
 .heroSummary,
 .sectionCard,
 .submitCard {
-  border: 1px solid var(--border-soft);
-  border-radius: 28px;
-  background: linear-gradient(180deg, var(--surface-glass-96), var(--white));
-  box-shadow: 0 24px 56px var(--ink-alpha-08);
+  @include card-surface;
 }
 
 .heroPanel {
-  padding: 34px;
-  background:
-    radial-gradient(circle at top right, var(--primary-alpha-14), transparent 36%),
-    radial-gradient(circle at bottom left, var(--bg-accent-gold-soft), transparent 28%),
-    linear-gradient(180deg, var(--surface-glass-96), var(--white));
+  padding: 32px;
+  background: var(--gradient-primary-soft);
+
+  h1 {
+    margin: 16px 0 10px;
+    font-size: var(--fs-page-title);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
 }
 
 .heroEyebrow,
 .sectionEyebrow,
 .cardEyebrow {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  border-radius: 999px;
-  padding: 0 12px;
-  background: var(--accent-soft);
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.heroPanel h1 {
-  margin: 16px 0 10px;
-  font-size: clamp(34px, 5vw, 54px);
-  line-height: 1.05;
+  @include eyebrow;
 }
 
 .heroLead {
-  margin: 0;
   max-width: 62ch;
+  margin: 0;
   color: var(--muted);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -97,39 +115,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 20px;
 }
 
 .heroPill {
-  min-height: 38px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  @include chip;
+  min-height: 34px;
   border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  padding: 0 14px;
-  background: rgba(255, 255, 255, 0.78);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 700;
-}
+  background: var(--white);
 
-.heroPill strong {
-  color: var(--primary);
+  strong {
+    color: var(--primary);
+  }
 }
 
 .heroSummary {
-  padding: 26px;
   display: grid;
-  gap: 18px;
   align-content: start;
+  gap: 18px;
+  padding: 26px;
 }
 
 .heroSummary h2,
 .sectionTitle,
 .submitTitle {
   margin: 0;
-  font-size: 24px;
+  color: var(--foreground);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
 
 .cardText,
@@ -137,64 +151,78 @@
 .submitText {
   margin: 0;
   color: var(--muted);
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .requiredList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 10px;
-}
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-.requiredList li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+  }
 }
 
 .requiredDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, var(--primary-strong), var(--primary));
-  box-shadow: 0 0 0 5px var(--primary-alpha-12);
+  width: 9px;
+  height: 9px;
   flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-strong);
+  box-shadow: 0 0 0 4px var(--primary-alpha-14);
 }
 
 .optionalNote {
-  border-radius: 20px;
   padding: 14px 16px;
+  border-radius: var(--radius-md);
   background: var(--panel-soft);
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
 
+/* ---------------------------------------------------------------------------
+ * Form layout
+ * ------------------------------------------------------------------------- */
+
 .formLayout {
-  margin-top: 26px;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr);
   align-items: start;
+  gap: 20px;
 }
 
 .mainColumn,
 .sideColumn {
+  min-width: 0;
   display: grid;
-  gap: 22px;
+  gap: 20px;
 }
 
 .sideColumn {
   position: sticky;
-  top: 112px;
+  top: 28px;
 }
 
 .sectionCard,
 .submitCard {
-  padding: 28px;
+  padding: 26px;
+}
+
+.sectionCard {
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+
+  &:focus-within {
+    border-color: var(--primary-alpha-28);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .sectionHeader {
@@ -202,12 +230,14 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .sectionHeading {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .fieldGrid {
@@ -218,7 +248,9 @@
 
 .field,
 .fieldFull {
+  min-width: 0;
   display: grid;
+  align-content: start;
   gap: 8px;
 }
 
@@ -235,49 +267,50 @@
 
 .labelRow label,
 .simpleLabel {
-  font-size: 14px;
-  font-weight: 800;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 650;
 }
 
 .textFormatToolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 6px;
+  gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .textFormatButton {
   min-height: 30px;
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  padding: 0 10px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--white);
   color: var(--foreground);
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: all var(--transition-fast);
 
   &:hover {
-    border-color: var(--primary-alpha-35);
+    border-color: var(--primary-alpha-28);
     background: var(--accent-soft);
+    color: var(--primary);
   }
 }
 
 .fieldBadge {
-  min-height: 24px;
+  min-height: 22px;
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  padding: 0 10px;
-  font-size: 11px;
-  font-weight: 800;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .fieldBadgeRequired {
@@ -290,55 +323,45 @@
   color: var(--muted);
 }
 
-.input,
-.textarea,
-.select,
-.fileInput {
-  width: 100%;
-  border: 1px solid var(--border-soft);
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--white), var(--panel-soft));
-  color: var(--foreground);
-  font: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+.input {
+  @include input-base;
 }
 
-.input,
-.select,
-.fileInput {
-  min-height: 52px;
-  padding: 0 16px;
+.select {
+  @include select-base;
 }
 
 .textarea {
+  @include textarea-base;
   min-height: 150px;
-  padding: 14px 16px;
-  resize: vertical;
 }
 
 .textareaCompact {
   min-height: 118px;
 }
 
-.input:focus,
-.textarea:focus,
-.select:focus,
-.fileInput:focus {
-  outline: none;
-  border-color: var(--primary-alpha-55);
-  box-shadow: 0 0 0 5px var(--primary-alpha-12);
-  transform: translateY(-1px);
-}
-
 .fileInput {
-  padding-top: 12px;
-  padding-bottom: 12px;
+  @include input-base;
+  padding: 8px;
+  cursor: pointer;
+
+  &::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--primary);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
 }
 
 .helper {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.6;
 }
 
@@ -349,63 +372,34 @@
   gap: 12px;
 }
 
-.primaryButton,
-.secondaryButton,
-.loginActions a {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  padding: 0 18px;
-  font: inherit;
-  font-weight: 800;
-  text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+.buttonRow {
+  margin-top: 16px;
 }
 
 .primaryButton {
-  border: 0;
-  background: linear-gradient(180deg, var(--primary-strong), var(--primary));
-  color: var(--text-on-dark);
-  box-shadow: 0 16px 34px var(--primary-alpha-22);
+  @include button-primary;
+  width: 100%;
+  min-height: 50px;
+  font-size: 15px;
 }
 
-.primaryButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 22px 40px var(--primary-alpha-24);
-}
-
-.primaryButton:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.secondaryButton,
-.loginActions a {
-  border: 1px solid var(--border-soft);
-  background: linear-gradient(180deg, var(--white), var(--panel-soft));
-  color: var(--foreground);
-}
-
-.secondaryButton:hover,
-.loginActions a:hover {
-  border-color: var(--primary-alpha-35);
-  background: var(--accent-mint-soft-3);
+.secondaryButton {
+  @include button-soft;
 }
 
 .colorField {
   width: 100%;
-  min-height: 56px;
-  padding: 8px;
-  border: 1px solid var(--border-soft);
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--white), var(--panel-soft));
+  min-height: 52px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  cursor: pointer;
 }
 
 .itemsList {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
 }
 
@@ -414,9 +408,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--border-soft);
-  border-radius: 20px;
-  padding: 14px 16px;
+  border-radius: var(--radius-md);
   background: var(--panel-soft);
 }
 
@@ -427,68 +421,84 @@
 }
 
 .itemTitle {
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   word-break: break-word;
 }
 
 .itemSubtitle {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   word-break: break-all;
 }
 
 .removeButton {
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--danger);
-  font-size: 18px;
-  font-weight: 800;
-}
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
 
-.removeButton:hover {
-  border-color: var(--danger);
-  background: var(--danger-soft);
+  &:hover {
+    border-color: rgba(220, 38, 38, 0.25);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
 }
 
 .error {
   margin: 0;
-  border-radius: 18px;
-  padding: 14px 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: var(--radius-md);
   background: var(--danger-soft);
-  color: var(--danger);
-  font-weight: 700;
+  color: var(--danger-hover);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.5;
 }
 
+/* ---------------------------------------------------------------------------
+ * Submit card
+ * ------------------------------------------------------------------------- */
+
 .submitCard {
+  position: relative;
   display: grid;
-  gap: 18px;
+  gap: 16px;
+  overflow: hidden;
+  border-color: var(--primary-alpha-20);
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(20, 184, 166, 0.12), transparent 55%),
+    var(--panel);
 }
 
 .submitMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .submitChip {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0 12px;
+  @include chip;
   background: var(--accent-soft);
   color: var(--primary);
   font-size: 12px;
-  font-weight: 800;
 }
 
-@media (max-width: 980px) {
+/* ---------------------------------------------------------------------------
+ * Responsive
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
   .hero,
   .formLayout {
     grid-template-columns: 1fr;
@@ -496,15 +506,20 @@
 
   .sideColumn {
     position: static;
-    top: auto;
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .page {
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-bottom: 36px;
+    padding-inline: 24px;
+    padding-bottom: 64px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-inline: 16px;
+    padding-bottom: 48px;
   }
 
   .heroPanel,
@@ -512,18 +527,12 @@
   .sectionCard,
   .submitCard,
   .loginCard {
-    border-radius: 24px;
-    padding: 22px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
   }
 
-  .heroPanel h1 {
-    font-size: 34px;
-  }
-
-  .fieldGrid,
-  .sectionHeader {
+  .fieldGrid {
     grid-template-columns: 1fr;
-    display: grid;
   }
 
   .buttonRow,
@@ -532,7 +541,6 @@
     flex-direction: column;
   }
 
-  .primaryButton,
   .secondaryButton,
   .loginActions a {
     width: 100%;

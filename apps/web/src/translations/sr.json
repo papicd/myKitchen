@@ -492,5 +492,19 @@
   "confirmAdminTitle": "Promena admin pristupa",
   "confirmAdminAssign": "Dodeli admin prava korisniku @{{username}}?",
   "confirmAdminRemove": "Ukloni admin prava korisniku @{{username}}?",
-  "confirmAdminAction": "Potvrdi"
+  "confirmAdminAction": "Potvrdi",
+  "mainNavigation": "Glavna navigacija",
+  "navDiscover": "Otkrij",
+  "navMyKitchen": "Moja kuhinja",
+  "navInbox": "Prijemno sanduče",
+  "navMore": "Ostalo",
+  "collapseSidebar": "Skupi meni",
+  "expandSidebar": "Proširi meni",
+  "closeMenu": "Zatvori meni",
+  "accountMenu": "Meni naloga",
+  "sidebarTagline": "Tvoj kuhinjski pomoćnik",
+  "guestTitle": "Pridruži se kuhinji",
+  "guestDescription": "Čuvaj recepte, planiraj obroke i dopisuj se sa drugim kuvarima.",
+  "backToChat": "Nazad na poruke",
+  "alreadyHaveAccount": "Već imate nalog?"
 }

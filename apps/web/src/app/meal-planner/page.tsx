@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { PageSpinner } from "@/components/PageSpinner";
 import { getRecipeCollections, getSavedRecipes } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -322,6 +323,7 @@ export default function MealPlannerPage() {
       <section className={`${sharedStyles.card} ${styles.controlsCard}`}>
         <div className={styles.weekNav}>
           <button type="button" className={sharedStyles.secondaryBtn} onClick={() => moveWeek(-7)}>
+            <Icon name="arrowLeft" size={16} />
             {t("mealPlannerPreviousWeek")}
           </button>
           <div className={styles.weekSummary}>
@@ -330,6 +332,7 @@ export default function MealPlannerPage() {
           </div>
           <button type="button" className={sharedStyles.secondaryBtn} onClick={() => moveWeek(7)}>
             {t("mealPlannerNextWeek")}
+            <Icon name="arrowRight" size={16} />
           </button>
         </div>
 

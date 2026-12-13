@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RecipeType } from "../lib/types";
+import { Icon } from "./Icon";
 import styles from "./RecipeTypeMultiSelect.module.scss";
 
 type Props = {
@@ -141,7 +142,9 @@ export function RecipeTypeMultiSelect({
             {overflowCount > 0 ? <span className={styles.morePill}>+{overflowCount}</span> : null}
           </span>
         )}
-        <span className={styles.chevron} aria-hidden="true">v</span>
+        <span className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} aria-hidden="true">
+          <Icon name="chevronDown" size={18} />
+        </span>
       </button>
 
       {open ? (
@@ -184,7 +187,9 @@ export function RecipeTypeMultiSelect({
                       <span
                         className={`${styles.check} ${isSelected ? styles.checkActive : ""}`}
                         aria-hidden="true"
-                      />
+                      >
+                        {isSelected ? <Icon name="check" size={12} strokeWidth={3} /> : null}
+                      </span>
                     </button>
                   </li>
                 );

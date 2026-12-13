@@ -491,5 +491,19 @@
   "confirmAdminTitle": "Change Admin Access",
   "confirmAdminAssign": "Grant admin access to @{{username}}?",
   "confirmAdminRemove": "Remove admin access from @{{username}}?",
-  "confirmAdminAction": "Confirm"
+  "confirmAdminAction": "Confirm",
+  "mainNavigation": "Main navigation",
+  "navDiscover": "Discover",
+  "navMyKitchen": "My kitchen",
+  "navInbox": "Inbox",
+  "navMore": "More",
+  "collapseSidebar": "Collapse sidebar",
+  "expandSidebar": "Expand sidebar",
+  "closeMenu": "Close menu",
+  "accountMenu": "Account menu",
+  "sidebarTagline": "Your kitchen companion",
+  "guestTitle": "Join the kitchen",
+  "guestDescription": "Save recipes, plan meals and chat with other cooks.",
+  "backToChat": "Back to messages",
+  "alreadyHaveAccount": "Already have an account?"
 }

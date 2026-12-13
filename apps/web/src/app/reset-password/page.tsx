@@ -3,6 +3,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Icon } from "../../components/Icon";
 import { resetPassword } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useTranslation } from "../../lib/useTranslation";
@@ -49,41 +50,51 @@ export default function ResetPasswordPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
+      <div className={styles.authShell}>
+        <section className={styles.authCard}>
+          <span className={styles.authIcon}>
+            <Icon name="shield" size={26} />
+          </span>
           <h1>{t("resetPasswordTitle")}</h1>
-          <p>{t("resetPasswordDescription")}</p>
-        </div>
-      </header>
+          <p className={styles.authLead}>{t("resetPasswordDescription")}</p>
 
-      {!token ? <p className={styles.error}>{t("missingResetToken")}</p> : null}
+          <form className={styles.form} onSubmit={handleSubmit}>
+            {!token ? <p className={styles.error}>{t("missingResetToken")}</p> : null}
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor="newPassword">{t("newPassword")}</label>
-          <input id="newPassword" name="newPassword" required type="password" />
-        </div>
+            <div className={styles.field}>
+              <label htmlFor="newPassword">{t("newPassword")}</label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                required
+                type="password"
+                autoComplete="new-password"
+              />
+            </div>
 
-        <div className={styles.field}>
-          <label htmlFor="confirmPassword">{t("confirmPassword")}</label>
-          <input
-            id="confirmPassword"
-            name="confirmPassword"
-            required
-            type="password"
-          />
-        </div>
+            <div className={styles.field}>
+              <label htmlFor="confirmPassword">{t("confirmPassword")}</label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                required
+                type="password"
+                autoComplete="new-password"
+              />
+            </div>
 
-        {error ? <p className={styles.error}>{error}</p> : null}
+            {error ? <p className={styles.error}>{error}</p> : null}
 
-        <button className={styles.button} disabled={isSubmitting || !token}>
-          {isSubmitting ? t("saving") : t("resetPasswordButton")}
-        </button>
-      </form>
+            <button className={styles.button} disabled={isSubmitting || !token}>
+              {isSubmitting ? t("saving") : t("resetPasswordButton")}
+            </button>
+          </form>
 
-      <p className={styles.muted}>
-        <Link href="/login">{t("backToLogin")}</Link>
-      </p>
+          <p className={styles.authFooter}>
+            <Link href="/login">{t("backToLogin")}</Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

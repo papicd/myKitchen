@@ -4,37 +4,47 @@
 
 .control {
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding: 8px 12px 8px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: linear-gradient(180deg, var(--white), var(--panel-soft));
+  border-radius: var(--radius-md);
+  background: var(--input);
+  box-shadow: var(--shadow-xs);
   color: var(--foreground);
   font: inherit;
+  text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
   &:hover {
-    border-color: var(--primary-alpha-35);
+    border-color: var(--border-strong);
   }
 
-  &:focus-visible {
+  &:focus-visible,
+  &[aria-expanded="true"] {
     outline: none;
     border-color: var(--primary-alpha-55);
-    box-shadow: 0 0 0 4px var(--primary-alpha-12);
+    box-shadow: var(--shadow-focus);
   }
 }
 
 .placeholder {
+  overflow: hidden;
   color: var(--muted);
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pills {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -42,13 +52,15 @@
 
 .pill,
 .morePill {
-  min-height: 26px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
   padding: 0 10px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 0 0 1px var(--ink-alpha-06);
 }
 
 .morePill {
@@ -57,21 +69,31 @@
 }
 
 .chevron {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
+  transition: transform var(--transition-base), color var(--transition-fast);
+}
+
+.chevronOpen {
+  color: var(--primary);
+  transform: rotate(180deg);
 }
 
 .panel {
   position: absolute;
   z-index: 80;
   inset: calc(100% + 8px) 0 auto 0;
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  background: var(--white);
-  box-shadow: 0 20px 44px var(--ink-alpha-14);
+  min-width: 240px;
   overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow:
+    0 24px 48px -16px rgba(10, 22, 20, 0.28),
+    0 0 0 1px var(--ink-alpha-06);
+  animation: panelIn 0.18s var(--ease-out);
 }
 
 .panelUp {
@@ -89,42 +111,51 @@
 }
 
 .count {
-  font-size: 12px;
-  font-weight: 800;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 
   button {
     min-height: 28px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
     padding: 0 10px;
-    background: var(--white);
-    color: var(--foreground);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--primary);
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 650;
     cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+
+    &:hover:not(:disabled) {
+      border-color: var(--primary-alpha-20);
+      background: var(--accent-soft);
+    }
 
     &:disabled {
-      opacity: 0.55;
+      color: var(--muted);
       cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 }
 
 .list {
-  list-style: none;
+  max-height: 260px;
+  display: grid;
+  gap: 2px;
+  overflow: auto;
   margin: 0;
   padding: 6px;
-  display: grid;
-  gap: 4px;
-  max-height: 260px;
-  overflow: auto;
+  list-style: none;
 }
 
 .option {
@@ -133,55 +164,80 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  gap: 10px;
   padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--foreground);
   font: inherit;
+  font-size: 14px;
+  text-align: left;
   cursor: pointer;
+  transition: background var(--transition-fast);
 
   &:hover {
-    background: var(--accent-mint-soft-3);
-    border-color: var(--primary-alpha-20);
+    background: var(--surface-hover-soft);
   }
 }
 
 .optionSelected {
-  background: var(--accent-mint-soft-2);
-  border-color: var(--primary-alpha-35);
+  background: var(--accent-mint-soft);
+
+  &:hover {
+    background: var(--accent-mint-soft-2);
+  }
 }
 
 .optionMeta {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .swatch {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
-  border: 1px solid var(--ink-alpha-22);
+  flex-shrink: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--ink-alpha-14);
 }
 
 .check {
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--ink-alpha-28);
-  border-radius: 4px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid var(--ink-alpha-22);
+  border-radius: 6px;
   background: var(--white);
+  color: var(--white);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .checkActive {
-  border-color: var(--primary);
-  background: linear-gradient(180deg, var(--primary-strong), var(--primary));
+  border-color: transparent;
+  background: var(--gradient-primary);
+  box-shadow: 0 4px 10px -4px var(--primary-alpha-55);
 }
 
 .empty {
   margin: 0;
-  padding: 14px 12px;
+  padding: 16px 14px;
   color: var(--muted);
   font-size: 14px;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
