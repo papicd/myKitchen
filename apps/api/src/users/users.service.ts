@@ -10,11 +10,11 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { Model, Types } from 'mongoose';
-import { NotificationsService } from '../notifications/notifications.service';
-import { Recipe } from '../recipes/schemas/recipe.schema';
-import { buildAccentInsensitivePattern } from '../shared/search-normalization';
-import { AuditLog } from './schemas/audit-log.schema';
-import { User } from './schemas/user.schema';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { Recipe } from '../recipes/schemas/recipe.schema.js';
+import { buildAccentInsensitivePattern } from '../shared/search-normalization.js';
+import { AuditLog } from './schemas/audit-log.schema.js';
+import { User } from './schemas/user.schema.js';
 
 export type CreateUserInput = {
   firstName: string;

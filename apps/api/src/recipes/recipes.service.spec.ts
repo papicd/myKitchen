@@ -1,5 +1,5 @@
 import { Types } from 'mongoose';
-import { RecipesService } from './recipes.service';
+import { RecipesService } from './recipes.service.js';
 
 function createRecipe(overrides: Record<string, unknown> = {}) {
   return {

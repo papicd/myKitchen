@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Message, MessageSchema } from './schemas/message.schema';
-import { User, UserSchema } from '../users/schemas/user.schema';
-import { ChatController } from './chat.controller';
-import { ChatService } from './chat.service';
+import { Message, MessageSchema } from './schemas/message.schema.js';
+import { User, UserSchema } from '../users/schemas/user.schema.js';
+import { ChatController } from './chat.controller.js';
+import { ChatService } from './chat.service.js';
 
 @Module({
   imports: [

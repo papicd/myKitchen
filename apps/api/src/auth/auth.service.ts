@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import nodemailer from 'nodemailer';
-import { UsersService } from '../users/users.service';
+import { UsersService } from '../users/users.service.js';
 
 export type RegisterInput = {
   firstName: string;

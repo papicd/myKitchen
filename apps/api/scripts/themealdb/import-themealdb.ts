@@ -20,14 +20,27 @@ import * as fs from 'fs';
 import * as mongoose from 'mongoose';
 import { Types } from 'mongoose';
 import * as path from 'path';
-import { RecipeTypeSchema } from '../../src/recipes/schemas/recipe-type.schema';
-import { RecipeSchema } from '../../src/recipes/schemas/recipe.schema';
-import { buildAccentInsensitivePattern } from '../../src/shared/search-normalization';
-import { UserSchema } from '../../src/users/schemas/user.schema';
+import { RecipeTypeSchema } from '../../src/recipes/schemas/recipe-type.schema.js';
+import { RecipeSchema } from '../../src/recipes/schemas/recipe.schema.js';
+import { buildAccentInsensitivePattern } from '../../src/shared/search-normalization.js';
+import { UserSchema } from '../../src/users/schemas/user.schema.js';
 
 const PROVIDER = 'themealdb';
-const API_ROOT = path.resolve(__dirname, '../..');
-const DATA_FILE = path.join(__dirname, 'recipes.sr.json');
+const API_ROOT = findPackageRoot(import.meta.dirname);
+const DATA_FILE = path.join(API_ROOT, 'scripts/themealdb/recipes.sr.json');
+
+// Works both from the .ts source and from the compiled output in dist/tools.
+function findPackageRoot(startDir: string) {
+  let dir = startDir;
+  while (!fs.existsSync(path.join(dir, 'package.json'))) {
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      throw new Error(`package.json not found above ${startDir}`);
+    }
+    dir = parent;
+  }
+  return dir;
+}
 
 const ADMIN_USER = {
   firstName: 'Admin',

@@ -7,14 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { NotificationsService } from '../notifications/notifications.service';
-import { UsersService } from '../users/users.service';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { UsersService } from '../users/users.service.js';
 import {
   buildAccentInsensitivePattern,
   normalizeSearchText,
-} from '../shared/search-normalization';
-import { RecipeType } from './schemas/recipe-type.schema';
-import { Recipe } from './schemas/recipe.schema';
+} from '../shared/search-normalization.js';
+import { RecipeType } from './schemas/recipe-type.schema.js';
+import { Recipe } from './schemas/recipe.schema.js';
 
 export type CreateRecipeInput = {
   title: string;

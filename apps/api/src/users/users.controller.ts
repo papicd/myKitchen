@@ -14,8 +14,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AdminGuard } from '../auth/admin.guard';
-import { UpdateOwnProfileInput, UsersService } from './users.service';
+import { AdminGuard } from '../auth/admin.guard.js';
+import { type UpdateOwnProfileInput, UsersService } from './users.service.js';
 
 @Controller('users')
 export class UsersController {

@@ -2,13 +2,13 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { NotificationsModule } from '../notifications/notifications.module';
-import { Recipe, RecipeSchema } from '../recipes/schemas/recipe.schema';
-import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
-import { User, UserSchema } from './schemas/user.schema';
-import { AdminGuard } from '../auth/admin.guard';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { Recipe, RecipeSchema } from '../recipes/schemas/recipe.schema.js';
+import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema.js';
+import { User, UserSchema } from './schemas/user.schema.js';
+import { AdminGuard } from '../auth/admin.guard.js';
+import { UsersController } from './users.controller.js';
+import { UsersService } from './users.service.js';
 
 @Module({
   imports: [

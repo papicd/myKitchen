@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Message, MessageDocument } from './schemas/message.schema';
-import { User, UserDocument } from '../users/schemas/user.schema';
+import { Message, MessageDocument } from './schemas/message.schema.js';
+import { User, UserDocument } from '../users/schemas/user.schema.js';
 
 @Injectable()
 export class ChatService {

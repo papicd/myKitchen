@@ -1,7 +1,7 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Types } from 'mongoose';
-import { UsersService } from './users.service';
+import { UsersService } from './users.service.js';
 
 function createUser(overrides: Record<string, unknown> = {}) {
   return {

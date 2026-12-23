@@ -16,15 +16,15 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AdminGuard } from '../auth/admin.guard';
-import { UsersService } from '../users/users.service';
+import { AdminGuard } from '../auth/admin.guard.js';
+import { UsersService } from '../users/users.service.js';
 import {
-  BrowseRecipesInput,
-  CreateRecipeTypeInput,
-  CreateCommentInput,
-  CreateRecipeInput,
+  type BrowseRecipesInput,
+  type CreateRecipeTypeInput,
+  type CreateCommentInput,
+  type CreateRecipeInput,
   RecipesService,
-} from './recipes.service';
+} from './recipes.service.js';
 
 @Controller('recipes')
 export class RecipesController {

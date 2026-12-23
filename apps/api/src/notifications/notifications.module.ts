@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Notification, NotificationSchema } from './schemas/notification.schema';
-import { NotificationsService } from './notifications.service';
+import { Notification, NotificationSchema } from './schemas/notification.schema.js';
+import { NotificationsService } from './notifications.service.js';
 
 @Module({
   imports: [

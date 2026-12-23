@@ -8,11 +8,11 @@ import {
 } from '@nestjs/common';
 import {
   AuthService,
-  ForgotPasswordInput,
-  LoginInput,
-  RegisterInput,
-  ResetPasswordInput,
-} from './auth.service';
+  type ForgotPasswordInput,
+  type LoginInput,
+  type RegisterInput,
+  type ResetPasswordInput,
+} from './auth.service.js';
 
 @Controller('auth')
 export class AuthController {
