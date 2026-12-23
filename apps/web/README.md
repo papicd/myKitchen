@@ -67,7 +67,7 @@ If you see repeated `ENOENT` errors for `_buildManifest.js.tmp.*` on Windows:
 
 1. Stop any running dev server.
 2. Remove the `.next` folder.
-3. Start again with the default compiler (`npm run dev`).
+3. Start again (`npm run dev`).
 
 PowerShell steps:
 
@@ -75,13 +75,6 @@ PowerShell steps:
 cd "C:\projects\New folder\apps\web"
 Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue
 npm run dev
-```
-
-If you still want Turbopack, use:
-
-```powershell
-cd "C:\projects\New folder\apps\web"
-npm run dev:turbo
 ```
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.

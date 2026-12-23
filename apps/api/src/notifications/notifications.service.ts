@@ -186,7 +186,7 @@ export class NotificationsService {
     return this.notificationModel.findOneAndUpdate(
       { _id: new Types.ObjectId(notificationId), userId: new Types.ObjectId(userId) },
       { $set: { isRead: true, readAt: new Date() } },
-      { new: true },
+      { returnDocument: 'after' },
     );
   }
 

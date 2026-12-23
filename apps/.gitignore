@@ -4,14 +4,8 @@
 # Lock files
 **/package-lock.json
 
-# Local Next.js/generated check folders
-.next-dev/
-.next-build/
-.next-runtime/
+# Local generated check folders
 .tmp-check/
-web/.next-dev/
-web/.next-build/
-web/.next-runtime/
 web/.tmp-check/
 web/.idea
 

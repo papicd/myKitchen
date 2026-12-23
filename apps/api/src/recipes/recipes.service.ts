@@ -379,7 +379,7 @@ export class RecipesService implements OnApplicationBootstrap {
     const updated = await this.recipeTypeModel.findByIdAndUpdate(
       id,
       { name, description, color },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updated) {
@@ -424,6 +424,7 @@ export class RecipesService implements OnApplicationBootstrap {
       typeIds,
       postedByRecommendedUser: Boolean(author?.isRecommended),
       createdBy: new Types.ObjectId(userId),
+      source: undefined,
     });
 
     await this.notificationsService.notifyFollowedAuthorPost({
@@ -490,7 +491,7 @@ export class RecipesService implements OnApplicationBootstrap {
         ...(input.media ? { media: input.media } : {}),
         ...(input.links ? { links: input.links } : {}),
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updated) {

@@ -1,7 +1,13 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory, raw } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
 export type RecipeDocument = HydratedDocument<Recipe>;
+
+export type RecipeSource = {
+  provider: string;
+  externalId: string;
+  url?: string;
+};
 
 @Schema({ timestamps: true })
 export class Recipe {
@@ -85,6 +91,21 @@ export class Recipe {
 
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   createdBy: Types.ObjectId;
+
+  // Set only for recipes imported from an external dataset (e.g. TheMealDB).
+  @Prop(
+    raw({
+      provider: { type: String, trim: true },
+      externalId: { type: String, trim: true },
+      url: { type: String, trim: true },
+    }),
+  )
+  source?: RecipeSource;
 }
 
 export const RecipeSchema = SchemaFactory.createForClass(Recipe);
+
+RecipeSchema.index(
+  { 'source.provider': 1, 'source.externalId': 1 },
+  { unique: true, partialFilterExpression: { 'source.externalId': { $exists: true } } },
+);

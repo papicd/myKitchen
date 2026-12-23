@@ -253,7 +253,7 @@ export class UsersService implements OnApplicationBootstrap {
 
     const items = users.map((user) => ({
       ...this.toPublicUser(user),
-      recipeCount: recipeCountByUser.get(String((user as User & { _id?: unknown })._id)) ?? 0,
+      recipeCount: recipeCountByUser.get(String(user._id)) ?? 0,
     }));
 
     return {
@@ -269,7 +269,7 @@ export class UsersService implements OnApplicationBootstrap {
 
   async getRecommendedUserIds() {
     const users = await this.userModel.find({ isRecommended: true }, { _id: 1 });
-    return users.map((user) => String((user as User & { _id?: unknown })._id));
+    return users.map((user) => String(user._id));
   }
 
   async getFollowerIds(userId: string) {
@@ -277,7 +277,7 @@ export class UsersService implements OnApplicationBootstrap {
       { following: new Types.ObjectId(userId) },
       { _id: 1 },
     );
-    return followers.map((user) => String((user as User & { _id?: unknown })._id));
+    return followers.map((user) => String(user._id));
   }
 
   async getFollowingUserIds(userId: string) {
@@ -309,7 +309,7 @@ export class UsersService implements OnApplicationBootstrap {
       { savedRecipes: new Types.ObjectId(recipeId) },
       { _id: 1 },
     );
-    return users.map((user) => String((user as User & { _id?: unknown })._id));
+    return users.map((user) => String(user._id));
   }
 
   async toggleSavedRecipe(userId: string, recipeId: string) {
@@ -714,7 +714,7 @@ export class UsersService implements OnApplicationBootstrap {
     const updatedUser = await this.userModel.findByIdAndUpdate(
       targetUserId,
       { isAdmin },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updatedUser) {
@@ -743,7 +743,7 @@ export class UsersService implements OnApplicationBootstrap {
     const updatedUser = await this.userModel.findByIdAndUpdate(
       targetUserId,
       { isRecommended },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updatedUser) {
@@ -824,7 +824,7 @@ export class UsersService implements OnApplicationBootstrap {
         action: entry.action,
         targetId: entry.targetId ?? null,
         targetName: entry.targetName ?? null,
-        createdAt: (entry as Record<string, unknown>).createdAt as string,
+        createdAt: (entry as typeof entry & { createdAt?: unknown }).createdAt as string,
       })),
       total,
       page: safePage,
